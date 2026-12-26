@@ -20,10 +20,8 @@ type Textes = {
     demoSurOrdi: string;
     bientotPlay: string;
     telechargerPlay: string;
-    pasEncoreIos: string;
-    androidDabord: string;
+    telechargerAppStore: string;
     suivre: string;
-    pourSavoir: string;
     jouerSurOrdi: string;
     copierLien: string;
     lienCopie: string;
@@ -60,10 +58,8 @@ export const TEXTES_SITE: Record<LangueSite, Textes> = {
       demoSurOrdi: "Sur ordi, une démo jouable t'attend sur jonathanjegard.com.",
       bientotPlay: "Bientôt sur Google Play",
       telechargerPlay: "Télécharger sur Google Play",
-      pasEncoreIos: "Pas encore sur iPhone et iPad",
-      androidDabord: "Vexi World sort d'abord sur Android.",
+      telechargerAppStore: "Télécharger sur l'App Store",
       suivre: "Suis @vexi_world",
-      pourSavoir: "pour savoir quand ça arrive",
       jouerSurOrdi: "Joue à la démo sur ton ordi",
       copierLien: "Copier le lien",
       lienCopie: "Lien copié, ouvre-le sur ton ordi",
@@ -112,10 +108,8 @@ export const TEXTES_SITE: Record<LangueSite, Textes> = {
       demoSurOrdi: "On a computer, a playable demo is waiting for you at jonathanjegard.com.",
       bientotPlay: "Coming soon to Google Play",
       telechargerPlay: "Get it on Google Play",
-      pasEncoreIos: "Not on iPhone and iPad yet",
-      androidDabord: "Vexi World is launching on Android first.",
+      telechargerAppStore: "Download on the App Store",
       suivre: "Follow @vexi_world",
-      pourSavoir: "to know when it arrives",
       jouerSurOrdi: "Play the demo on your computer",
       copierLien: "Copy the link",
       lienCopie: "Link copied, open it on your computer",
@@ -164,10 +158,8 @@ export const TEXTES_SITE: Record<LangueSite, Textes> = {
       demoSurOrdi: "En el ordenador, te espera una demo jugable en jonathanjegard.com.",
       bientotPlay: "Muy pronto en Google Play",
       telechargerPlay: "Descargar en Google Play",
-      pasEncoreIos: "Aún no está en iPhone ni iPad",
-      androidDabord: "Vexi World sale primero en Android.",
+      telechargerAppStore: "Descargar en el App Store",
       suivre: "Sigue a @vexi_world",
-      pourSavoir: "para saber cuándo llega",
       jouerSurOrdi: "Juega a la demo en tu ordenador",
       copierLien: "Copiar el enlace",
       lienCopie: "Enlace copiado, ábrelo en tu ordenador",
@@ -216,10 +208,8 @@ export const TEXTES_SITE: Record<LangueSite, Textes> = {
       demoSurOrdi: "Am Computer wartet eine spielbare Demo auf jonathanjegard.com.",
       bientotPlay: "Bald bei Google Play",
       telechargerPlay: "Bei Google Play herunterladen",
-      pasEncoreIos: "Noch nicht für iPhone und iPad",
-      androidDabord: "Vexi World erscheint zuerst für Android.",
+      telechargerAppStore: "Im App Store laden",
       suivre: "Folge @vexi_world",
-      pourSavoir: "um zu erfahren, wann es kommt",
       jouerSurOrdi: "Spiel die Demo am Computer",
       copierLien: "Link kopieren",
       lienCopie: "Link kopiert, öffne ihn am Computer",
@@ -268,10 +258,8 @@ export const TEXTES_SITE: Record<LangueSite, Textes> = {
       demoSurOrdi: "Sul computer ti aspetta una demo giocabile su jonathanjegard.com.",
       bientotPlay: "Presto su Google Play",
       telechargerPlay: "Scarica su Google Play",
-      pasEncoreIos: "Non ancora su iPhone e iPad",
-      androidDabord: "Vexi World esce prima su Android.",
+      telechargerAppStore: "Scarica su App Store",
       suivre: "Segui @vexi_world",
-      pourSavoir: "per sapere quando arriva",
       jouerSurOrdi: "Gioca alla demo sul computer",
       copierLien: "Copia il link",
       lienCopie: "Link copiato, aprilo sul computer",

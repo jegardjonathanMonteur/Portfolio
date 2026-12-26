@@ -5,6 +5,7 @@ import { useLangueSite } from "@/lib/langue-site";
 import { TEXTES_SITE } from "@/lib/textes-site";
 import {
   APP_PUBLIEE,
+  URL_APP_STORE,
   URL_PLAY_STORE_MOBILE,
   URL_SITE_PUBLIC,
   URL_SOUTIEN,
@@ -219,7 +220,7 @@ function BoutonGooglePlay({ T }: { T: Textes }) {
   );
 }
 
-/** iPhone et iPad : pas encore d'app, on propose Instagram et la démo sur ordi. */
+/** iPhone et iPad : le bouton App Store, puis la démo sur ordi. */
 function BlocIos({ T }: { T: Textes }) {
   const { message, afficher, monte } = useMessage();
 
@@ -240,23 +241,15 @@ function BlocIos({ T }: { T: Textes }) {
 
   return (
     <div className="vv-carte flex flex-col items-center px-5 py-6 text-center">
-      <p className="font-sans text-lg font-semibold text-[color:var(--vv-texte)]">
-        {T.vitrine.pasEncoreIos}
-      </p>
-      <p className="mt-1 font-sans text-sm text-[color:var(--vv-doux)]">
-        {T.vitrine.androidDabord}
-      </p>
-
       <a
-        href={VEXI_INSTAGRAM}
+        href={URL_APP_STORE}
         target="_blank"
         rel="noopener noreferrer"
-        className="vv-bouton-principal mt-5"
+        className="vv-bouton-principal"
       >
-        <IconeInstagram />
-        {T.vitrine.suivre}
+        <IconeAppStore />
+        {T.vitrine.telechargerAppStore}
       </a>
-      <p className="mt-2 font-sans text-xs text-[color:var(--vv-doux)]">{T.vitrine.pourSavoir}</p>
 
       <div className="mt-6 h-px w-full bg-[color:var(--vv-bord)]" />
 
@@ -336,6 +329,26 @@ function IconeGooglePlay() {
       <path d="M16.6 15.5l-3-3v-.2l3-3 .1.1 3.6 2c1 .6 1 1.5 0 2.1l-3.6 2-.1 0z" opacity=".85" />
       <path d="M16.7 15.4l-3.1-3.1-9.1 9.1c.3.4.9.4 1.5.1l10.7-6.1" opacity=".7" />
       <path d="M16.7 9.2L6 3.1c-.6-.4-1.2-.3-1.5.1l9.1 9.1 3.1-3.1z" opacity=".55" />
+    </svg>
+  );
+}
+
+function IconeAppStore() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M12 3v12" />
+      <path d="M7 10.5l5 5 5-5" />
+      <path d="M4 20.5h16" />
     </svg>
   );
 }

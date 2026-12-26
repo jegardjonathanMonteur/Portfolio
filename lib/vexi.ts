@@ -27,6 +27,17 @@ export const URL_PLAY_STORE_MOBILE = `${FICHE_PLAY_STORE}&referrer=${encodeURICo
   "utm_source=site_mobile",
 )}`;
 
+/**
+ * Fiche Play Store ouverte par le lien unique jonathanjegard.com/app (réseaux sociaux).
+ * Marqueur `site_app` : à part de `site_mobile` dans la Play Console.
+ */
+export const URL_PLAY_STORE_LIEN_APP = `${FICHE_PLAY_STORE}&referrer=${encodeURIComponent(
+  "utm_source=site_app",
+)}`;
+
+/** Fiche App Store de Vexi World (iPhone et iPad). Sans pays : Apple ouvre celui du visiteur. */
+export const URL_APP_STORE = "https://apps.apple.com/app/id6844431096";
+
 /** Compte Instagram du jeu. */
 export const VEXI_INSTAGRAM = "https://www.instagram.com/vexi_world/";
 
