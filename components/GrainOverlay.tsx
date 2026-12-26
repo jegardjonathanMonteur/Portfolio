@@ -5,7 +5,7 @@
 export function GrainOverlay() {
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-50 opacity-[0.04] mix-blend-overlay"
+      className="grain-pellicule pointer-events-none fixed inset-0 z-50 opacity-[0.04] mix-blend-overlay"
       aria-hidden
     >
       <svg

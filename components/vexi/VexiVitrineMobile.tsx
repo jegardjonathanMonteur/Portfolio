@@ -7,31 +7,26 @@ import {
   APP_PUBLIEE,
   URL_APP_STORE,
   URL_PLAY_STORE_MOBILE,
-  URL_SITE_PUBLIC,
   URL_SOUTIEN,
   URL_SOUTIEN_HAUT,
   VEXI_CAPTURES,
   VEXI_INSTAGRAM,
 } from "@/lib/vexi";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 type Textes = (typeof TEXTES_SITE)["fr"];
 
-type Props = {
-  appareil: Appareil;
-  /** Ordinateur avec une fenêtre trop étroite pour la démo : on invite à l'agrandir. */
-  fenetreEtroite?: boolean;
-};
+type Props = { appareil: Appareil };
 
 /**
- * Vitrine Vexi sur téléphone et tablette (règles validées le 25/09).
- * Pas de jeu ici : on donne envie, et on envoie vers l'app.
+ * Page « L'appli » (/vexi/appli) : on donne envie, et on envoie vers le bon store.
+ * Le jeu jouable est sur /vexi depuis le 26/12/2026.
  * Couleurs : suivent le mode clair / sombre du téléphone (voir .vexi-vitrine dans globals.css).
  * Langue : celle du navigateur (lib/langue-site.ts), textes dans lib/textes-site.ts.
  */
-export function VexiVitrineMobile({ appareil, fenetreEtroite = false }: Props) {
+export function VexiVitrineMobile({ appareil }: Props) {
   const langue = useLangueSite();
   const T = TEXTES_SITE[langue];
   const estIos = appareil === "ios";
@@ -51,12 +46,6 @@ export function VexiVitrineMobile({ appareil, fenetreEtroite = false }: Props) {
               <span className="text-[color:var(--vv-doux)]">{T.vitrine.merciTexte}</span>
             </p>
           </div>
-        ) : null}
-
-        {fenetreEtroite ? (
-          <p className="vv-carte mt-6 px-4 py-3 text-center font-sans text-sm font-semibold text-[color:var(--vv-accent)]">
-            ↔ {T.vitrine.agrandir}
-          </p>
         ) : null}
 
         {/* 1. Qui on est */}
@@ -81,12 +70,15 @@ export function VexiVitrineMobile({ appareil, fenetreEtroite = false }: Props) {
         </section>
 
         {/* 1 bis. « Soutenir Vexi » aussi en haut, sur téléphone et tablette seulement
-            (règle du 21/10/2026). Sur ordi (fenêtre étroite), rien ne change. La carte du bas reste. */}
-        {fenetreEtroite ? null : <CarteSoutenir T={T} url={URL_SOUTIEN_HAUT} className="mt-8" />}
+            (règle du 21/10/2026). La carte du bas reste. */}
+        {appareil === "pc" ? null : <CarteSoutenir T={T} url={URL_SOUTIEN_HAUT} className="mt-8" />}
 
         {/* 2. Le bouton principal */}
         <section className="mt-8">
-          {estIos ? <BlocIos T={T} /> : <BoutonGooglePlay T={T} />}
+          <div className="flex flex-col gap-3">
+            {estIos || appareil === "pc" ? <BoutonAppStore T={T} /> : null}
+            {estIos ? null : <BoutonGooglePlay T={T} />}
+          </div>
         </section>
 
         {/* 3. Captures */}
@@ -153,12 +145,10 @@ export function VexiVitrineMobile({ appareil, fenetreEtroite = false }: Props) {
         {/* 5. Soutenir */}
         <CarteSoutenir T={T} url={URL_SOUTIEN} className="mt-12" />
 
-        {/* 6. La démo sur ordi (déjà dite dans le bloc iPhone, et inutile si on est déjà sur ordi) */}
-        {estIos || fenetreEtroite ? null : (
-          <p className="mt-10 text-center font-sans text-sm text-[color:var(--vv-doux)]">
-            {T.vitrine.demoSurOrdi}
-          </p>
-        )}
+        {/* 6. Jouer tout de suite dans le navigateur */}
+        <p className="mt-10 text-center font-sans text-sm text-[color:var(--vv-doux)]">
+          <Link href="/vexi" className="inline-block py-3 underline underline-offset-4">{T.vitrine.jouerIci}</Link>
+        </p>
       </main>
     </div>
   );
@@ -220,57 +210,13 @@ function BoutonGooglePlay({ T }: { T: Textes }) {
   );
 }
 
-/** iPhone et iPad : le bouton App Store, puis la démo sur ordi. */
-function BlocIos({ T }: { T: Textes }) {
-  const { message, afficher, monte } = useMessage();
-
-  async function copierLien() {
-    // Certains navigateurs laissent la copie « en attente » (autorisation demandée) :
-    // au bout d'1,5 s sans réponse, on affiche l'adresse pour que le visiteur la note.
-    const delai = new Promise<"trop-long">((ok) => setTimeout(() => ok("trop-long"), 1500));
-    try {
-      const resultat = await Promise.race([
-        navigator.clipboard.writeText(URL_SITE_PUBLIC).then(() => "copie" as const),
-        delai,
-      ]);
-      afficher(resultat === "copie" ? T.vitrine.lienCopie : T.vitrine.lienManuel);
-    } catch {
-      afficher(T.vitrine.lienManuel);
-    }
-  }
-
+/** iPhone et iPad : le bouton App Store. */
+function BoutonAppStore({ T }: { T: Textes }) {
   return (
-    <div className="vv-carte flex flex-col items-center px-5 py-6 text-center">
-      <a
-        href={URL_APP_STORE}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="vv-bouton-principal"
-      >
-        <IconeAppStore />
-        {T.vitrine.telechargerAppStore}
-      </a>
-
-      <div className="mt-6 h-px w-full bg-[color:var(--vv-bord)]" />
-
-      <p className="mt-5 font-sans text-sm text-[color:var(--vv-texte)]">{T.vitrine.jouerSurOrdi}</p>
-      <button type="button" onClick={() => void copierLien()} className="vv-bouton-secondaire mt-3">
-        {T.vitrine.copierLien}
-      </button>
-
-      {monte
-        ? createPortal(
-            <div
-              role="status"
-              aria-live="polite"
-              className={`vv-toast ${message ? "" : "vv-toast-cache"}`}
-            >
-              {message ?? ""}
-            </div>,
-            document.body,
-          )
-        : null}
-    </div>
+    <a href={URL_APP_STORE} target="_blank" rel="noopener noreferrer" className="vv-bouton-principal">
+      <IconeAppStore />
+      {T.vitrine.telechargerAppStore}
+    </a>
   );
 }
 
@@ -298,28 +244,6 @@ function useRetourSoutien(): boolean {
     }
   }, []);
   return merci;
-}
-
-/** Petit message en bas de l'écran pendant 2,8 s. */
-function useMessage() {
-  const [message, setMessage] = useState<string | null>(null);
-  const [monte, setMonte] = useState(false);
-  const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    setMonte(true);
-    return () => {
-      if (minuteur.current) clearTimeout(minuteur.current);
-    };
-  }, []);
-
-  function afficher(texte: string) {
-    setMessage(texte);
-    if (minuteur.current) clearTimeout(minuteur.current);
-    minuteur.current = setTimeout(() => setMessage(null), 2800);
-  }
-
-  return { message, afficher, monte };
 }
 
 function IconeGooglePlay() {

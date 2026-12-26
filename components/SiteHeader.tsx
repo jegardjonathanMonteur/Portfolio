@@ -60,6 +60,9 @@ export function SiteHeader() {
     };
   }, [isPortfolio]);
 
+  // Le jeu a sa propre barre (components/jeu/Cadre.tsx), avec le lien vers le portfolio.
+  if (pathname === "/vexi" || pathname.startsWith("/vexi/")) return null;
+
   return (
     <header className="site-header">
       <nav

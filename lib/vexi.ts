@@ -72,6 +72,9 @@ export const URL_SOUTIEN_HAUT = SOUTIEN_ACTIF
   ? `${LIEN_STRIPE_SOUTIEN}?utm_source=site_mobile_haut`
   : "";
 
+/** Même bouton dans le pied de page du jeu en ligne. */
+export const URL_SOUTIEN_SITE = `${LIEN_STRIPE_SOUTIEN}?utm_source=site_jeu`;
+
 /** Captures de l'app montrées dans la vitrine téléphone (public/vexi/captures).
  * Légendes traduites dans lib/textes-site.ts (clé `captures`). */
 export const VEXI_CAPTURES = [
@@ -83,9 +86,9 @@ export const VEXI_CAPTURES = [
 ] as const;
 
 export const VEXI_SEO = {
-  title: "Vexi World : devine les drapeaux du monde",
+  title: "Vexi : quiz géographie gratuit, drapeaux, départements et États",
   description:
-    "Joue gratuitement à Vexi World, le jeu de drapeaux : Défi du jour, Classique, Révision des 197 pays. La démo sur ordi, le jeu complet sur Android.",
+    "Trois quiz de géographie gratuits à jouer dans le navigateur : drapeaux du monde, départements français, États américains. Et les applis sur iPhone et Android.",
 } as const;
 
 export const VEXI_TAGLINE = "Le jeu de drapeaux : devine les drapeaux du monde.";

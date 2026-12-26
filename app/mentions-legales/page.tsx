@@ -52,17 +52,19 @@ export default function MentionsLegales() {
         <section className="space-y-2">
           <h2 className="font-display text-2xl">Contenu du site</h2>
           <p className="leading-relaxed text-cream-muted">
-            Le site présente le jeu Vexi World (démo jouable) et le portfolio de Jonathan Jegard,
-            monteur vidéo et motion designer. Les textes, visuels, vidéos et le jeu sont la
-            propriété de Jonathan Jegard, sauf mention contraire. Toute reproduction sans
-            autorisation est interdite.
+            Le site propose les jeux Vexi World, Vexi France et Vexi USA, jouables dans le
+            navigateur, et le portfolio de Jonathan Jegard, monteur vidéo et motion designer. Les
+            textes, visuels, vidéos et les jeux sont la propriété de Jonathan Jegard, sauf mention
+            contraire. Toute reproduction sans autorisation est interdite. Les dessins des drapeaux
+            viennent de Wikimedia Commons, les cartes de Natural Earth, de l&apos;IGN et du US
+            Census Bureau.
           </p>
         </section>
 
         <section className="space-y-2">
           <h2 className="font-display text-2xl">Données personnelles</h2>
           <p className="leading-relaxed text-cream-muted">
-            La démo de Vexi World ne demande aucun compte et ne dépose aucun cookie. Ta progression
+            Les jeux du site ne demandent aucun compte et ne déposent aucun cookie. Ta progression
             (parties jouées, série, réglages comme le son ou le thème) est enregistrée uniquement
             dans ton navigateur, sur ton appareil. Elle n&apos;est jamais envoyée à un serveur et tu
             peux l&apos;effacer à tout moment en vidant les données du site dans ton navigateur.

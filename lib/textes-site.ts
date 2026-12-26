@@ -17,16 +17,11 @@ type Textes = {
     soutenirTexte: string;
     soutenir: string;
     bientotDispo: string;
-    demoSurOrdi: string;
+    jouerIci: string;
     bientotPlay: string;
     telechargerPlay: string;
     telechargerAppStore: string;
     suivre: string;
-    jouerSurOrdi: string;
-    copierLien: string;
-    lienCopie: string;
-    lienManuel: string;
-    agrandir: string;
     merciTitre: string;
     merciTexte: string;
   };
@@ -55,16 +50,11 @@ export const TEXTES_SITE: Record<LangueSite, Textes> = {
       soutenirTexte: "Vexi World est créé par une seule personne. Tu peux aider le projet à grandir.",
       soutenir: "♥ Soutenir Vexi",
       bientotDispo: "Bientôt disponible",
-      demoSurOrdi: "Sur ordi, une démo jouable t'attend sur jonathanjegard.com.",
+      jouerIci: "Jouer tout de suite dans le navigateur",
       bientotPlay: "Bientôt sur Google Play",
       telechargerPlay: "Télécharger sur Google Play",
       telechargerAppStore: "Télécharger sur l'App Store",
       suivre: "Suis @vexi_world",
-      jouerSurOrdi: "Joue à la démo sur ton ordi",
-      copierLien: "Copier le lien",
-      lienCopie: "Lien copié, ouvre-le sur ton ordi",
-      lienManuel: "Sur ton ordi, va sur jonathanjegard.com",
-      agrandir: "Agrandis la fenêtre pour jouer à la démo.",
       merciTitre: "Merci pour ton soutien ! 💙",
       merciTexte: "Tu fais avancer Vexi.",
     },
@@ -105,16 +95,11 @@ export const TEXTES_SITE: Record<LangueSite, Textes> = {
       soutenirTexte: "Vexi World is made by one person. You can help the project grow.",
       soutenir: "♥ Support Vexi",
       bientotDispo: "Coming soon",
-      demoSurOrdi: "On a computer, a playable demo is waiting for you at jonathanjegard.com.",
+      jouerIci: "Play right now in your browser (in French)",
       bientotPlay: "Coming soon to Google Play",
       telechargerPlay: "Get it on Google Play",
       telechargerAppStore: "Download on the App Store",
       suivre: "Follow @vexi_world",
-      jouerSurOrdi: "Play the demo on your computer",
-      copierLien: "Copy the link",
-      lienCopie: "Link copied, open it on your computer",
-      lienManuel: "On your computer, go to jonathanjegard.com",
-      agrandir: "Make the window wider to play the demo.",
       merciTitre: "Thank you for your support! 💙",
       merciTexte: "You're helping Vexi grow.",
     },
@@ -155,16 +140,11 @@ export const TEXTES_SITE: Record<LangueSite, Textes> = {
       soutenirTexte: "Vexi World lo crea una sola persona. Puedes ayudar a que el proyecto crezca.",
       soutenir: "♥ Apoya a Vexi",
       bientotDispo: "Muy pronto",
-      demoSurOrdi: "En el ordenador, te espera una demo jugable en jonathanjegard.com.",
+      jouerIci: "Jugar ahora en el navegador (en francés)",
       bientotPlay: "Muy pronto en Google Play",
       telechargerPlay: "Descargar en Google Play",
       telechargerAppStore: "Descargar en el App Store",
       suivre: "Sigue a @vexi_world",
-      jouerSurOrdi: "Juega a la demo en tu ordenador",
-      copierLien: "Copiar el enlace",
-      lienCopie: "Enlace copiado, ábrelo en tu ordenador",
-      lienManuel: "En tu ordenador, ve a jonathanjegard.com",
-      agrandir: "Agranda la ventana para jugar a la demo.",
       merciTitre: "¡Gracias por tu apoyo! 💙",
       merciTexte: "Haces avanzar a Vexi.",
     },
@@ -205,16 +185,11 @@ export const TEXTES_SITE: Record<LangueSite, Textes> = {
       soutenirTexte: "Vexi World wird von einer einzigen Person entwickelt. Du kannst helfen, das Projekt wachsen zu lassen.",
       soutenir: "♥ Vexi unterstützen",
       bientotDispo: "Bald verfügbar",
-      demoSurOrdi: "Am Computer wartet eine spielbare Demo auf jonathanjegard.com.",
+      jouerIci: "Jetzt im Browser spielen (auf Französisch)",
       bientotPlay: "Bald bei Google Play",
       telechargerPlay: "Bei Google Play herunterladen",
       telechargerAppStore: "Im App Store laden",
       suivre: "Folge @vexi_world",
-      jouerSurOrdi: "Spiel die Demo am Computer",
-      copierLien: "Link kopieren",
-      lienCopie: "Link kopiert, öffne ihn am Computer",
-      lienManuel: "Geh am Computer auf jonathanjegard.com",
-      agrandir: "Mach das Fenster breiter, um die Demo zu spielen.",
       merciTitre: "Danke für deine Unterstützung! 💙",
       merciTexte: "Du bringst Vexi voran.",
     },
@@ -255,16 +230,11 @@ export const TEXTES_SITE: Record<LangueSite, Textes> = {
       soutenirTexte: "Vexi World è creato da una sola persona. Puoi aiutare il progetto a crescere.",
       soutenir: "♥ Sostieni Vexi",
       bientotDispo: "Presto disponibile",
-      demoSurOrdi: "Sul computer ti aspetta una demo giocabile su jonathanjegard.com.",
+      jouerIci: "Gioca subito nel browser (in francese)",
       bientotPlay: "Presto su Google Play",
       telechargerPlay: "Scarica su Google Play",
       telechargerAppStore: "Scarica su App Store",
       suivre: "Segui @vexi_world",
-      jouerSurOrdi: "Gioca alla demo sul computer",
-      copierLien: "Copia il link",
-      lienCopie: "Link copiato, aprilo sul computer",
-      lienManuel: "Sul computer, vai su jonathanjegard.com",
-      agrandir: "Allarga la finestra per giocare alla demo.",
       merciTitre: "Grazie per il tuo sostegno! 💙",
       merciTexte: "Fai crescere Vexi.",
     },
