@@ -1,20 +1,23 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
-/** Un morceau de page n'est pas arrivé (réseau coupé) : on recharge une fois tout seul, puis on laisse le choix. */
+/** Un morceau de page n'est pas arrivé (réseau coupé) : on recharge tout seul, 3 fois par minute au plus, puis on laisse le choix. */
 export default function Erreur({ error }: { error: Error }) {
+  const [seul, setSeul] = useState(error.name === "ChunkLoadError");
   useEffect(() => {
-    if (error.name !== "ChunkLoadError") return;
+    if (!seul) return;
     try {
-      const avant = Number(sessionStorage.getItem("vexi_morceau") ?? 0);
-      if (Date.now() - avant < 15000) return;
-      sessionStorage.setItem("vexi_morceau", String(Date.now()));
-    } catch {
-      return;
-    }
-    location.reload();
-  }, [error]);
+      const recents = (JSON.parse(sessionStorage.getItem("vexi_morceau") ?? "[]") as number[]).filter((t) => Date.now() - t < 60000);
+      if (recents.length < 3) {
+        sessionStorage.setItem("vexi_morceau", JSON.stringify([...recents, Date.now()]));
+        location.reload();
+        return;
+      }
+    } catch {}
+    setSeul(false);
+  }, [seul]);
+  if (seul) return null;
   return (
     <main style={{ padding: "4rem 1.5rem", textAlign: "center" }}>
       <p>La page n&apos;a pas fini de charger.</p>
