@@ -26,7 +26,7 @@ export default function PageVexi() {
         <div>
           <h2>À plusieurs</h2>
           <p>Mêmes questions pour tout le monde, et on compare les scores.</p>
-          <Link href="/vexi/en-ligne" className="vx-bouton">Défier un ami</Link>
+          <Link prefetch={false} href="/vexi/en-ligne" className="vx-bouton">Défier un ami</Link>
         </div>
         <div>
           <h2>Dans la poche</h2>

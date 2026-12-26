@@ -29,8 +29,8 @@ export default function PageMode({ params }: Params) {
         {f.regles.map((r) => <p key={r}>{r}</p>)}
         <h2>Les autres jeux de {M.marque} {M.suite}</h2>
         <ul>
-          {M.modes.filter((x) => x.id !== f.id).map((x) => <li key={x.id}><Link href={adresse(M.id, x.id)}>{x.nom}</Link> {x.ligne}</li>)}
-          <li><Link href={adresse(M.id)}>Réviser</Link> La liste complète : {M.nb} {M.unites} et leur {M.chef.toLowerCase()}</li>
+          {M.modes.filter((x) => x.id !== f.id).map((x) => <li key={x.id}><Link prefetch={false} href={adresse(M.id, x.id)}>{x.nom}</Link> {x.ligne}</li>)}
+          <li><Link prefetch={false} href={adresse(M.id)}>Réviser</Link> La liste complète : {M.nb} {M.unites} et leur {M.chef.toLowerCase()}</li>
         </ul>
       </section>
     </main>

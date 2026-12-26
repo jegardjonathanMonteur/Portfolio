@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { GrainOverlay } from "@/components/GrainOverlay";
+import { PageVivante } from "@/components/PageVivante";
 import { SiteHeader } from "@/components/SiteHeader";
 import { fontDisplay, fontSans } from "@/lib/fonts";
+import { RATTRAPAGE } from "@/lib/rattrapage";
 import { VEXI_HEADER_THEME_BOOT } from "@/lib/vexi-header-theme";
 import { VEXI_SEO } from "@/lib/vexi";
 import Script from "next/script";
@@ -48,6 +50,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: RATTRAPAGE }} />
         <Script
           id="vexi-header-theme"
           strategy="beforeInteractive"
@@ -58,6 +61,7 @@ export default function RootLayout({
         <GrainOverlay />
         <SiteHeader />
         {children}
+        <PageVivante />
       </body>
     </html>
   );

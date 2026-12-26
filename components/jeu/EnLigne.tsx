@@ -165,7 +165,7 @@ function DuelParLien() {
         {ORDRE.map((m) => (
           <li key={m} data-monde={m}>
             <h2>{MONDES[m].marque} {MONDES[m].suite}</h2>
-            {MONDES[m].modes.filter((x) => x.id !== "defi").map((x) => <Link key={x.id} href={adresse(m, x.id)}>{x.nom}</Link>)}
+            {MONDES[m].modes.filter((x) => x.id !== "defi").map((x) => <Link prefetch={false} key={x.id} href={adresse(m, x.id)}>{x.nom}</Link>)}
           </li>
         ))}
       </ol>

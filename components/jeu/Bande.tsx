@@ -12,16 +12,16 @@ export function Bande({ monde, titre: Titre = "h2" }: { monde: MondeId; titre?: 
     <section className="vx-bande" data-monde={monde}>
       <svg className="vx-ombre" viewBox={s.cadre.join(" ")} aria-hidden preserveAspectRatio="xMidYMid slice"><path d={s.d} /></svg>
       <div className="vx-dedans">
-        <Titre className="vx-panneau"><Link href={adresse(monde)}>{M.marque} <span>{M.suite}</span></Link></Titre>
+        <Titre className="vx-panneau"><Link prefetch={false} href={adresse(monde)}>{M.marque} <span>{M.suite}</span></Link></Titre>
         <p className="vx-accroche">{M.accroche}</p>
-        <Link href={adresse(monde, "defi")} className="vx-bouton vx-defi">
+        <Link prefetch={false} href={adresse(monde, "defi")} className="vx-bouton vx-defi">
           {defi.nom}
           <MonScore monde={monde} mode="defi" />
         </Link>
         <ul>
           {modes.map((m) => (
             <li key={m.id}>
-              <Link href={adresse(monde, m.id)}>
+              <Link prefetch={false} href={adresse(monde, m.id)}>
                 <b>{m.nom}</b>
                 <MonScore monde={monde} mode={m.id} />
                 <span>{m.ligne}</span>

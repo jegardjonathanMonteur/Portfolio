@@ -192,7 +192,7 @@ function Bilan({ monde, mode, graine, points, noms, duel, record, serie, rejouer
         </div>
         {copie ? <p className="vx-indice" role="status">{copie}</p> : null}
         <nav className="vx-suite" aria-label="Autres jeux">
-          {autres.map((m) => <Link key={m.id} href={adresse(monde, m.id)}>{m.nom}</Link>)}
+          {autres.map((m) => <Link prefetch={false} key={m.id} href={adresse(monde, m.id)}>{m.nom}</Link>)}
         </nav>
       </section>
       <ol className="vx-battant vx-resultat" style={{ ["--nb" as string]: points.length }}>
