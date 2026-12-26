@@ -6,14 +6,25 @@ import type { Donnees, ModeId, MondeId, Question } from "./types";
 
 /* ───────── Données (chargées une fois, seulement celles du jeu ouvert) ───────── */
 
+/** Une coupure de réseau ne doit pas gâcher la partie : on réessaie trois fois avant de le dire. */
+async function telecharger(url: string): Promise<unknown> {
+  for (let essai = 1; ; essai++) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`${url} : ${r.status}`);
+      return await r.json();
+    } catch (e) {
+      if (essai === 4) throw e;
+      await new Promise((ok) => setTimeout(ok, 300 * essai));
+    }
+  }
+}
+
 const attente = new Map<string, Promise<unknown>>();
 function charger<T>(fichier: string): Promise<T> {
   let p = attente.get(fichier);
   if (!p) {
-    p = fetch(`/vexi/donnees/${fichier}.json`).then((r) => {
-      if (!r.ok) throw new Error(`${fichier} : ${r.status}`);
-      return r.json();
-    });
+    p = telecharger(`/vexi/donnees/${fichier}.json`);
     p.catch(() => attente.delete(fichier));
     attente.set(fichier, p);
   }

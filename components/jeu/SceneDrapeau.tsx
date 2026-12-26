@@ -2,6 +2,7 @@
 
 import { useTaille } from "@/lib/jeu/navigateur";
 import type { Lieu } from "@/lib/jeu/types";
+import { useState } from "react";
 
 /** Part de la largeur du drapeau visible à chaque étape (la dernière : drapeau entier) */
 const PARTS = [0.15, 0.24, 0.4, 0.66, 1];
@@ -9,6 +10,7 @@ const PARTS = [0.15, 0.24, 0.4, 0.66, 1];
 /** Le drapeau remplit la scène, bord à bord, et s'ouvre à chaque dézoom. */
 export function SceneDrapeau({ lieu, point, etape, revele }: { lieu: Lieu; point: [number, number]; etape: number; revele: boolean }) {
   const [ref, { l, h }] = useTaille<HTMLDivElement>();
+  const [essai, setEssai] = useState(0); // image coupée en route : on la redemande
   const R = lieu.ratio ?? 1.5;
   const entier = revele || etape >= PARTS.length - 1;
 
@@ -26,7 +28,8 @@ export function SceneDrapeau({ lieu, point, etape, revele }: { lieu: Lieu; point
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={lieu.id}
-          src={`/vexi/drapeaux/${lieu.id.toLowerCase()}.svg`}
+          src={`/vexi/drapeaux/${lieu.id.toLowerCase()}.svg${essai ? `?essai=${essai}` : ""}`}
+          onError={() => setTimeout(() => setEssai((n) => Math.min(n + 1, 4)), 300)}
           alt={revele ? `Drapeau : ${lieu.nom}` : "Détail d’un drapeau à deviner"}
           draggable={false}
           className={entier && lieu.id !== "NP" ? "entier" : ""}
