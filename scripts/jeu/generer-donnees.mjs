@@ -1,7 +1,8 @@
 /**
  * Fabrique les données du site jouable à partir des trois jeux (lus, jamais modifiés).
  * Usage : node scripts/jeu/generer-donnees.mjs "../app drapeaux"
- * Sortie : public/vexi/donnees/{monde,france,usa}.json (jeu) et lib/jeu/fiches/*.json (tableaux des pages).
+ * Sortie : public/vexi/donnees/{monde,france,usa}.json (lieux), *-formes-N.json (contours, en petits morceaux :
+ * un gros fichier coupé par le réseau repartait de zéro), *-culture.json, lib/jeu/formes.json (nombre de morceaux) et lib/jeu/fiches/*.json (tableaux des pages).
  */
 import fs from "node:fs";
 import { createRequire, registerHooks } from "node:module";
@@ -11,6 +12,7 @@ import { pathToFileURL } from "node:url";
 const racine = path.resolve(process.argv[2] ?? "../app drapeaux");
 const jeuMonde = path.join(racine, "jeu-drapeaux");
 const sortie = path.resolve("public/vexi/donnees");
+const formes = {};
 const sortieFiches = path.resolve("lib/jeu/fiches");
 fs.mkdirSync(sortieFiches, { recursive: true });
 const lire = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
@@ -207,7 +209,18 @@ const tout = { monde: monde(), france: await pays("vexi-france", "france"), usa:
 const silhouettes = {};
 for (const [id, d] of Object.entries(tout)) {
   const { questions, ...carte } = d;
-  fs.writeFileSync(path.join(sortie, `${id}.json`), JSON.stringify(carte));
+  const morceaux = [{}];
+  let taille = 0;
+  for (const l of carte.lieux) {
+    if (!l.d) continue;
+    if (taille && taille + l.d.length > 90000) { morceaux.push({}); taille = 0; }
+    morceaux.at(-1)[l.id] = l.d;
+    taille += l.d.length;
+  }
+  for (const f of fs.readdirSync(sortie)) if (f.startsWith(`${id}-formes-`)) fs.unlinkSync(path.join(sortie, f));
+  morceaux.forEach((m, i) => fs.writeFileSync(path.join(sortie, `${id}-formes-${i + 1}.json`), JSON.stringify(m)));
+  formes[id] = morceaux.length;
+  fs.writeFileSync(path.join(sortie, `${id}.json`), JSON.stringify({ ...carte, lieux: carte.lieux.map(({ d: _, ...l }) => l) }));
   fs.writeFileSync(path.join(sortie, `${id}-culture.json`), JSON.stringify(questions));
   // Le tableau « à réviser » des pages (rendu par le serveur, sans les tracés)
   fs.writeFileSync(path.join(sortieFiches, `${id}.json`), JSON.stringify({ questions: questions.length, lieux: d.lieux.map(({ id: k, nom, grp, cap }) => ({ id: k, nom, grp, cap })) }));
@@ -216,4 +229,5 @@ for (const [id, d] of Object.entries(tout)) {
   console.log(id, d.lieux.length, "lieux,", questions.length, "questions |", ko(`${id}.json`), ko(`${id}-culture.json`), "| sans tracé :", d.lieux.filter((l) => !l.d).map((l) => l.nom).join(", ") || "aucun", "| sans capitale :", d.lieux.filter((l) => !l.cap).map((l) => l.nom).join(", ") || "aucun");
 }
 fs.writeFileSync(path.join(sortieFiches, "silhouettes.json"), JSON.stringify(silhouettes));
+fs.writeFileSync(path.resolve("lib/jeu/formes.json"), JSON.stringify(formes) + "\n");
 console.log("silhouettes", Object.entries(silhouettes).map(([k, v]) => `${k} ${Math.round(v.d.length / 1024)} Ko`).join(", "));

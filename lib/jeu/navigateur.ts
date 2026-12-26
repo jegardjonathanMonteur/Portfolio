@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import nbFormes from "./formes.json";
 import { jourLocal } from "./hasard";
 import type { Donnees, ModeId, MondeId, Question } from "./types";
 
 /* ───────── Données (chargées une fois, seulement celles du jeu ouvert) ───────── */
 
-/** Une coupure de réseau ne doit pas gâcher la partie : on réessaie trois fois avant de le dire. */
+/** Une coupure de réseau ne doit pas gâcher la partie : on réessaie sept fois avant de le dire. */
 async function telecharger(url: string): Promise<unknown> {
   for (let essai = 1; ; essai++) {
     try {
@@ -14,8 +15,8 @@ async function telecharger(url: string): Promise<unknown> {
       if (!r.ok) throw new Error(`${url} : ${r.status}`);
       return await r.json();
     } catch (e) {
-      if (essai === 4) throw e;
-      await new Promise((ok) => setTimeout(ok, 300 * essai));
+      if (essai === 8) throw e;
+      await new Promise((ok) => setTimeout(ok, Math.min(200 * essai, 800)));
     }
   }
 }
@@ -30,8 +31,15 @@ function charger<T>(fichier: string): Promise<T> {
   }
   return p as Promise<T>;
 }
-export const chargerCarte = (m: MondeId) => charger<Donnees>(m);
-export const chargerQuestions = (m: MondeId) => charger<Question[]>(`${m}-culture`);
+/** Les lieux, avec leurs contours seulement si le jeu dessine une carte ou une silhouette */
+async function chargerCarte(m: MondeId, mode: ModeId): Promise<Donnees> {
+  const sansCarte = mode === "culture" || (mode === "zoom" && m === "monde");
+  const noms = sansCarte ? [] : Array.from({ length: nbFormes[m] }, (_, i) => `${m}-formes-${i + 1}`);
+  const [donnees, ...morceaux] = await Promise.all([charger<Donnees>(m), ...noms.map((n) => charger<Record<string, string>>(n))]);
+  const d: Record<string, string> = Object.assign({}, ...morceaux);
+  return { ...donnees, lieux: donnees.lieux.map((l) => ({ ...l, d: d[l.id] ?? "" })) };
+}
+const chargerQuestions = (m: MondeId) => charger<Question[]>(`${m}-culture`);
 
 export type Pret = { donnees: Donnees; questions: Question[] };
 export function useDonnees(monde: MondeId, mode: ModeId): { pret: Pret | null; erreur: boolean; reessayer: () => void } {
@@ -43,7 +51,7 @@ export function useDonnees(monde: MondeId, mode: ModeId): { pret: Pret | null; e
     setPret(null);
     setErreur(false);
     const questions = mode === "culture" || mode === "defi" ? chargerQuestions(monde) : Promise.resolve([]);
-    Promise.all([chargerCarte(monde), questions]).then(
+    Promise.all([chargerCarte(monde, mode), questions]).then(
       ([donnees, q]) => vivant && setPret({ donnees, questions: q }),
       () => vivant && setErreur(true),
     );
