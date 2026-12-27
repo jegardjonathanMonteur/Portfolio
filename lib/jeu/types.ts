@@ -32,6 +32,8 @@ export type Question = { t: string; q: string; b: string; f: string[]; i: string
 
 export type Manche =
   | { genre: "zoom"; lieu: Lieu; point: [number, number] }
+  /** Défi du jour : l'image entière et quatre noms */
+  | { genre: "choix"; lieu: Lieu; choix: string[]; bon: number }
   | { genre: "carte"; lieu: Lieu; indice: "nom" | "cap" }
   | { genre: "culture"; question: Question; choix: string[]; bon: number };
 

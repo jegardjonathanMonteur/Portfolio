@@ -55,7 +55,7 @@ export const MONDES: Record<MondeId, FicheMonde> = {
     modes: [
       { id: "defi", slug: "defi", nom: "Défi du jour", ligne: "5 manches, les mêmes pour tout le monde",
         titre: "Défi du jour : le quiz géographie quotidien de Vexi World", description: "Cinq manches de géographie, les mêmes pour tout le monde : un drapeau, une carte, une capitale, une question. Un nouveau défi chaque jour, gratuit et sans pub.",
-        regles: ["Cinq manches, une seule tentative par jour : deux drapeaux en gros plan, un pays et une capitale à placer sur la carte, une question de culture générale.", "Tout le monde a les mêmes manches. À minuit, elles changent. Reviens chaque jour pour garder ta série."] },
+        regles: ["Cinq manches, une seule tentative par jour : deux drapeaux à reconnaître, un pays et une capitale à placer sur la carte, une question de culture générale.", "Tout le monde a les mêmes manches. À minuit, elles changent. Reviens chaque jour pour garder ta série."] },
       { id: "zoom", slug: "drapeaux", nom: "Drapeaux", ligne: "Un détail en gros plan, à toi de trouver le pays",
         titre: "Quiz drapeaux du monde : trouve le pays en gros plan", description: "Un détail d’un drapeau remplit l’écran : trouve le pays avant qu’on dézoome. Quiz gratuit sur les 197 drapeaux du monde, sans pub ni inscription.",
         regles: ["On te montre un morceau de drapeau, très agrandi. Écris le nom du pays. Une erreur, ou un clic sur « Dézoomer », et tu en vois un peu plus.", ZOOM_POINTS] },
@@ -80,7 +80,7 @@ export const MONDES: Record<MondeId, FicheMonde> = {
     modes: [
       { id: "defi", slug: "defi", nom: "Défi du jour", ligne: "5 manches, les mêmes pour tout le monde",
         titre: "Défi du jour sur la France : le quiz quotidien de Vexi France", description: "Cinq manches sur la France, les mêmes pour tout le monde : silhouettes, carte, préfecture et culture générale. Un nouveau défi chaque jour, gratuit.",
-        regles: ["Cinq manches, une seule tentative par jour : deux silhouettes, un département et une préfecture à placer, une question de culture générale.", "Tout le monde a les mêmes manches. À minuit, elles changent. Reviens chaque jour pour garder ta série."] },
+        regles: ["Cinq manches, une seule tentative par jour : deux silhouettes à reconnaître, un département et une préfecture à placer sur la carte, une question de culture générale.", "Tout le monde a les mêmes manches. À minuit, elles changent. Reviens chaque jour pour garder ta série."] },
       { id: "zoom", slug: "departements", nom: "Silhouettes", ligne: "Une forme seule, sans ses voisins",
         titre: "Quiz départements français : reconnais la silhouette", description: "Une forme, rien autour : quel est ce département ? On dézoome à chaque erreur. Quiz gratuit sur les 101 départements français, sans inscription.",
         regles: ["On te montre un département tout seul. Écris son nom ou son numéro. Une erreur, ou un clic sur « Dézoomer », et ses voisins apparaissent.", ZOOM_POINTS] },
@@ -105,7 +105,7 @@ export const MONDES: Record<MondeId, FicheMonde> = {
     modes: [
       { id: "defi", slug: "defi", nom: "Défi du jour", ligne: "5 manches, les mêmes pour tout le monde",
         titre: "Défi du jour sur les États-Unis : le quiz quotidien de Vexi USA", description: "Cinq manches sur les États-Unis, les mêmes pour tout le monde : silhouettes, carte, capitale et culture générale. Un nouveau défi chaque jour, gratuit.",
-        regles: ["Cinq manches, une seule tentative par jour : deux silhouettes, un État et une capitale à placer, une question de culture générale.", "Tout le monde a les mêmes manches. À minuit, elles changent. Reviens chaque jour pour garder ta série."] },
+        regles: ["Cinq manches, une seule tentative par jour : deux silhouettes à reconnaître, un État et une capitale à placer sur la carte, une question de culture générale.", "Tout le monde a les mêmes manches. À minuit, elles changent. Reviens chaque jour pour garder ta série."] },
       { id: "zoom", slug: "etats", nom: "Silhouettes", ligne: "Une forme seule, sans ses voisins",
         titre: "Quiz des États américains : reconnais la silhouette", description: "Une forme, rien autour : quel est cet État américain ? On dézoome à chaque erreur. Quiz gratuit sur les 50 États des États-Unis, en français.",
         regles: ["On te montre un État tout seul. Écris son nom ou son sigle. Une erreur, ou un clic sur « Dézoomer », et ses voisins apparaissent.", ZOOM_POINTS] },

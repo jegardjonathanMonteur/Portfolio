@@ -2,10 +2,12 @@ import { hasard, melanger, type Hasard } from "./hasard";
 import type { Donnees, Lieu, Manche, ModeId, MondeId, Question } from "./types";
 
 /** Points selon le nombre de dézooms ou d'essais ratés */
-export const POINTS = { zoom: [100, 80, 60, 40, 20], carte: [100, 60, 30], culture: [100] } as const;
+export const POINTS = { zoom: [100, 80, 60, 40, 20], carte: [100, 60, 30], choix: [100], culture: [100] } as const;
 
 /** Drapeaux que personne ne peut distinguer en gros plan : les deux réponses comptent. */
 const JUMEAUX: Record<string, string> = { TD: "RO", RO: "TD", ID: "MC", MC: "ID" };
+/** Même entiers, ces drapeaux se confondent : jamais proposés l'un contre l'autre */
+const CONFONDUS: Record<string, string> = { ...JUMEAUX, LU: "NL", NL: "LU" };
 export const estBon = (cible: Lieu, propose: Lieu, monde: MondeId) =>
   cible.id === propose.id || (monde === "monde" && JUMEAUX[cible.id] === propose.id);
 
@@ -36,6 +38,16 @@ function mancheCulture(q: Question, r: Hasard, bon: number): Manche {
   const choix = melanger(q.f, r);
   choix.splice(bon, 0, q.b);
   return { genre: "culture", question: q, choix, bon };
+}
+/** Quatre noms : deux leurres du même coin (sinon le continent suffirait), un d'ailleurs, jamais plus obscurs que la réponse */
+function mancheChoix(lieu: Lieu, lieux: Lieu[], r: Hasard, bon: number, pris: Set<string>): Manche {
+  const permis = melanger(lieux, r).filter((l) => !pris.has(l.id) && l.niv <= lieu.niv + 1 && CONFONDUS[lieu.id] !== l.id);
+  const coin = permis.filter((l) => l.grp === lieu.grp).slice(0, 2);
+  const leurres = melanger([...coin, ...permis.filter((l) => l.grp !== lieu.grp).slice(0, 3 - coin.length)], r);
+  leurres.forEach((l) => pris.add(l.id));
+  const choix = leurres.map((l) => l.nom);
+  choix.splice(bon, 0, lieu.nom);
+  return { genre: "choix", lieu, choix, bon };
 }
 function mancheZoom(lieu: Lieu, r: Hasard): Manche {
   const c = lieu.cad?.length ? lieu.cad[Math.floor(r() * lieu.cad.length)] : ([0.5, 0.5] as [number, number]);
@@ -74,12 +86,15 @@ export function creerPartie(
   const parCap = sac(d.lieux, "capNiv", r, pris);
   if (mode === "defi") {
     const q = questions[Math.floor(r() * questions.length)];
+    // Dans cet ordre : les cinq lieux du jour sont tirés avant les leurres, qui n'en reprennent aucun
+    const image1 = parNiv.prendre(0), surCarte = parNiv.prendre(0), capitale = parCap.prendre(1, capOk), image2 = parNiv.prendre(1);
+    const places = melanger([0, 1, 2, 3], r); // la bonne réponse change de place à chaque fois
     return [
-      mancheZoom(parNiv.prendre(0), r),
-      { genre: "carte", lieu: parNiv.prendre(0), indice: "nom" },
-      mancheCulture(q, r, Math.floor(r() * 4)),
-      { genre: "carte", lieu: parCap.prendre(1, capOk), indice: "cap" },
-      mancheZoom(parNiv.prendre(1), r),
+      mancheChoix(image1, d.lieux, r, places[0], pris),
+      { genre: "carte", lieu: surCarte, indice: "nom" },
+      mancheCulture(q, r, places[1]),
+      { genre: "carte", lieu: capitale, indice: "cap" },
+      mancheChoix(image2, d.lieux, r, places[2], pris),
     ];
   }
   if (mode === "zoom") return rampe.map((n) => mancheZoom(parNiv.prendre(n), r));

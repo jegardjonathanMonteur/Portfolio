@@ -156,7 +156,7 @@ html:has(.vx) .grain-pellicule { display: none; }
 .vx-mot:empty { display: none; }
 /* La ligne existe avant le premier essai : la carte ne bouge pas sous le doigt */
 .vx-mot.reserve { display: block; min-height: 1.45em; }
-.vx-indice { color: var(--g-doux); }
+.vx-indice, .vx-aide { color: var(--g-doux); }
 .vx-indice b { color: var(--g-texte); }
 
 /* L'échelle des points */
@@ -240,6 +240,12 @@ html:has(.vx) .grain-pellicule { display: none; }
 /* Les réponses neutres pâlissent : seuls le vert et le rouge parlent */
 .vx-bandes li.autre { flex-grow: 0.6; --bg: var(--fond); --tx: #4d545c; }
 .vx-bandes .faux button, .vx-bandes .autre button { font-size: clamp(1rem, 1.7vw, 1.5rem); }
+/* Défi du jour : l'image entière, et les quatre bandes dessous */
+.vx-image { position: relative; height: 100%; min-height: 0; }
+[data-genre="choix"] .vx-battant { display: grid; grid-template-rows: minmax(0, 1fr) min(44%, 304px); }
+[data-genre="choix"] .vx-bandes button { font-size: clamp(1.125rem, 2vw, 1.75rem); }
+[data-genre="choix"] .vx-bandes li.juste { flex-grow: 1.4; }
+[data-genre="choix"] .vx-bandes .faux button, [data-genre="choix"] .vx-bandes .autre button { font-size: clamp(1rem, 1.5vw, 1.25rem); }
 
 /* Bilan : le score dessine un drapeau */
 .vx-total { font-size: 5rem; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
@@ -335,6 +341,11 @@ html:has(.vx) .grain-pellicule { display: none; }
   .vx-son { order: 2; }
   [data-fini] .vx-echelle, [data-fini] .vx-theme { display: none; }
   [data-genre="culture"][data-fini] .vx-question { font-size: 1.125rem; }
+  /* Une fois la réponse donnée, la place va à l'image et à l'explication */
+  [data-genre="choix"][data-fini] .vx-battant { grid-template-rows: minmax(0, 1fr) auto; }
+  [data-genre="choix"][data-fini] .vx-bandes { height: auto; }
+  [data-genre="choix"][data-fini] .vx-bandes li { flex: none; height: 44px; }
+  [data-genre="choix"][data-fini] .vx-bandes li.autre { display: none; }
   .vx-mot, .vx-info { font-size: 1rem; }
   .vx-points { font-size: 1.75rem; }
   .vx-verdict { gap: 8px; }
@@ -379,6 +390,8 @@ html:has(.vx) .grain-pellicule { display: none; }
   .vx-echelle li, .vx-echelle li.actuel, [data-genre="carte"] .vx-echelle li { flex: 1; height: 28px; justify-content: center; padding: 0; font-size: 0.9375rem; }
   .vx-saisie input { height: 46px; }
   .vx-bandes button { font-size: 1.1875rem; }
+  [data-genre="choix"] .vx-battant { grid-template: 1fr / minmax(0, 1fr) 46%; }
+  [data-genre="choix"] .vx-bandes button { font-size: 1.0625rem; padding: 0 14px; gap: 12px; }
   [data-fini] .vx-echelle, [data-fini] .vx-theme { display: none; }
   .vx-points { font-size: 1.5rem; }
   .vx-total { font-size: 2.75rem; }

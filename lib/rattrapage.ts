@@ -7,6 +7,7 @@
  *    la page (au démarrage, puis à la fin du chargement). Un style redemandé reprend sa place : l'ordre
  *    des styles compte. Chrome refuse de lire les règles d'un style coupé : illisible = à redemander.
  *    Une image du site est redemandée aussi (les grands drapeaux ont leur propre reprise, SceneDrapeau).
+ *    Une police coupée laisse le texte en Arial pour toute la visite : on la redemande aussi, 5 fois au plus.
  * 2. La page elle-même a été coupée : React dit « Connection closed » au démarrage, ou elle n'avance
  *    plus depuis 3 s en plein chargement (coupée tôt, le navigateur ne la déclare jamais chargée), ou
  *    elle n'est toujours pas vivante 6 s après son chargement. On la recharge, 3 fois au plus.
@@ -31,6 +32,25 @@ function relire(fini){
   l=document.querySelectorAll('script[src]');
   for(i=0;i<l.length;i++){if(l[i].noModule||n[l[i].src])continue;ok=performance.getEntriesByName(l[i].src);ok=ok[ok.length-1];if(!ok||!ok.decodedBodySize||ok.responseStatus===0)redemander(l[i])}
 }
+function police(f){
+  var i,j,r,s,m;
+  for(i=0;i<document.styleSheets.length;i++){
+    s=document.styleSheets[i];try{r=s.cssRules}catch(e){continue}
+    for(j=0;j<r.length;j++){
+      if(r[j].type!==5||nomDe({family:r[j].style.getPropertyValue('font-family')})!==nomDe(f)||(r[j].style.getPropertyValue('font-weight')||'normal')!==f.weight)continue;
+      m=/url\\(["']?([^"')]+)/.exec(r[j].style.getPropertyValue('src'));if(!m)continue;
+      return chercher(f,new URL(m[1],s.href||location.href).href);
+    }
+  }
+}
+function chercher(f,u){
+  n[u]=(n[u]||0)+1;if(n[u]>5)return;
+  setTimeout(function(){
+    fetch(u).then(function(x){if(!x.ok)throw 0;return x.arrayBuffer()}).then(function(b){return new FontFace(nomDe(f),b,{weight:f.weight,style:f.style}).load()}).then(function(p){document.fonts.add(p)}).catch(function(){chercher(f,u)});
+  },200*n[u]);
+}
+function nomDe(f){return String(f.family).replace(/["']/g,'')}
+if(document.fonts&&document.fonts.addEventListener&&window.fetch)document.fonts.addEventListener('loadingerror',function(e){(e.fontfaces||[]).forEach(police)});
 function relancer(){
   if(window.__pageVivante||parti)return;
   try{var x=+sessionStorage.getItem('vexi_relance')||0;if(x>=3)return;sessionStorage.setItem('vexi_relance',x+1)}catch(e){return}
