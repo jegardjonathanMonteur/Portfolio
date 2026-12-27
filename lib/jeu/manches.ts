@@ -2,12 +2,12 @@ import { hasard, melanger, type Hasard } from "./hasard";
 import type { Donnees, Lieu, Manche, ModeId, MondeId, Question } from "./types";
 
 /** Points selon le nombre de dézooms ou d'essais ratés */
-export const POINTS = { zoom: [100, 80, 60, 40, 20], carte: [100, 60, 30], choix: [100], culture: [100] } as const;
+export const POINTS = { zoom: [100, 80, 60, 40, 20], carte: [100, 60, 30], choix: [100], miroir: [100], culture: [100] } as const;
 
 /** Drapeaux que personne ne peut distinguer en gros plan : les deux réponses comptent. */
 const JUMEAUX: Record<string, string> = { TD: "RO", RO: "TD", ID: "MC", MC: "ID" };
 /** Même entiers, ces drapeaux se confondent : jamais proposés l'un contre l'autre */
-const CONFONDUS: Record<string, string> = { ...JUMEAUX, LU: "NL", NL: "LU" };
+const CONFONDUS: Record<string, string> = { ...JUMEAUX, LU: "NL", NL: "LU", CO: "WY", WY: "CO" }; // Colorado et Wyoming : deux rectangles
 export const estBon = (cible: Lieu, propose: Lieu, monde: MondeId) =>
   cible.id === propose.id || (monde === "monde" && JUMEAUX[cible.id] === propose.id);
 
@@ -39,22 +39,34 @@ function mancheCulture(q: Question, r: Hasard, bon: number): Manche {
   choix.splice(bon, 0, q.b);
   return { genre: "culture", question: q, choix, bon };
 }
-/** Quatre noms : deux leurres du même coin (sinon le continent suffirait), un d'ailleurs, jamais plus obscurs que la réponse */
-function mancheChoix(lieu: Lieu, lieux: Lieu[], r: Hasard, bon: number, pris: Set<string>): Manche {
+/** Quatre lieux : deux leurres du même coin (sinon le continent suffirait), un d'ailleurs, jamais plus obscurs que la réponse */
+function quatre(lieu: Lieu, lieux: Lieu[], r: Hasard, bon: number, pris: Set<string>): Lieu[] {
   const permis = melanger(lieux, r).filter((l) => !pris.has(l.id) && l.niv <= lieu.niv + 1 && CONFONDUS[lieu.id] !== l.id);
   const coin = permis.filter((l) => l.grp === lieu.grp).slice(0, 2);
   const leurres = melanger([...coin, ...permis.filter((l) => l.grp !== lieu.grp).slice(0, 3 - coin.length)], r);
   leurres.forEach((l) => pris.add(l.id));
-  const choix = leurres.map((l) => l.nom);
-  choix.splice(bon, 0, lieu.nom);
-  return { genre: "choix", lieu, choix, bon };
+  leurres.splice(bon, 0, lieu);
+  return leurres;
 }
+const mancheChoix = (lieu: Lieu, lieux: Lieu[], r: Hasard, bon: number, pris: Set<string>): Manche =>
+  ({ genre: "choix", lieu, choix: quatre(lieu, lieux, r, bon, pris).map((l) => l.nom), bon });
 function mancheZoom(lieu: Lieu, r: Hasard): Manche {
   const c = lieu.cad?.length ? lieu.cad[Math.floor(r() * lieu.cad.length)] : ([0.5, 0.5] as [number, number]);
   return { genre: "zoom", lieu, point: c };
 }
 
-export const NB_MANCHES = { partie: 10, defi: 5 } as const;
+export const NB_MANCHES = { partie: 10, defi: 5, chrono: 120 } as const;
+/** Contre-la-montre : le temps d'une partie, en secondes */
+export const CHRONO = 60;
+
+/** Toutes les 4 questions, la bonne réponse est passée une fois par chaque place : pas de longue série */
+function placesEquitables(r: Hasard): () => number {
+  let places: number[] = [];
+  return () => {
+    if (!places.length) places = melanger([0, 1, 2, 3], r);
+    return places.pop()!;
+  };
+}
 
 /** Fabrique une partie. Même monde + même mode + même graine = exactement les mêmes manches. */
 export function creerPartie(
@@ -63,23 +75,21 @@ export function creerPartie(
   graine: string,
   d: Donnees,
   questions: Question[],
-  nb: number = mode === "defi" ? NB_MANCHES.defi : NB_MANCHES.partie,
+  nb: number = mode === "defi" ? NB_MANCHES.defi : mode === "chrono" ? NB_MANCHES.chrono : NB_MANCHES.partie,
 ): Manche[] {
   const r = hasard(`${monde}/${mode}/${graine}`);
   const rampe = Array.from({ length: nb }, (_, i) => RAMPE[monde][Math.floor((i * 10) / nb)]);
   const pris = new Set<string>();
   const capOk = (l: Lieu) => !l.capAmbigue;
+  const place = placesEquitables(r);
 
   if (mode === "culture") {
     const parTheme = new Map<string, Question[]>();
     for (const q of melanger(questions, r)) parTheme.set(q.t, [...(parTheme.get(q.t) ?? []), q]);
     const themes = melanger(Array.from(parTheme.keys()), r);
-    // Toutes les 4 questions, la bonne réponse est passée une fois par chaque place : pas de longue série
-    let places: number[] = [];
     return Array.from({ length: nb }, (_, i) => {
       const liste = parTheme.get(themes[i % themes.length])!;
-      if (!places.length) places = melanger([0, 1, 2, 3], r);
-      return mancheCulture(liste[Math.floor(i / themes.length) % liste.length], r, places.pop()!);
+      return mancheCulture(liste[Math.floor(i / themes.length) % liste.length], r, place());
     });
   }
   const parNiv = sac(d.lieux, "niv", r, pris);
@@ -88,14 +98,26 @@ export function creerPartie(
     const q = questions[Math.floor(r() * questions.length)];
     // Dans cet ordre : les cinq lieux du jour sont tirés avant les leurres, qui n'en reprennent aucun
     const image1 = parNiv.prendre(0), surCarte = parNiv.prendre(0), capitale = parCap.prendre(1, capOk), image2 = parNiv.prendre(1);
-    const places = melanger([0, 1, 2, 3], r); // la bonne réponse change de place à chaque fois
     return [
-      mancheChoix(image1, d.lieux, r, places[0], pris),
+      mancheChoix(image1, d.lieux, r, place(), pris),
       { genre: "carte", lieu: surCarte, indice: "nom" },
-      mancheCulture(q, r, places[1]),
+      mancheCulture(q, r, place()),
       { genre: "carte", lieu: capitale, indice: "cap" },
-      mancheChoix(image2, d.lieux, r, places[2], pris),
+      mancheChoix(image2, d.lieux, r, place(), pris),
     ];
+  }
+  if (mode === "chrono") {
+    // Les plus connus d'abord, puis de plus en plus dur ; le tour fini, on recommence
+    const suite: Lieu[] = [];
+    while (suite.length < nb) suite.push(...melanger(d.lieux, r).sort((a, b) => a.niv - b.niv));
+    return suite.slice(0, nb).map((l, i) => mancheChoix(l, d.lieux, r, place(), new Set([l.id, suite[i - 1]?.id ?? ""])));
+  }
+  if (mode === "classique" || mode === "miroir") {
+    const lieux = rampe.map((n) => parNiv.prendre(n)), deja = new Set(pris);
+    return lieux.map((lieu): Manche => {
+      const bon = place(), choix = quatre(lieu, d.lieux, r, bon, deja);
+      return mode === "miroir" ? { genre: "miroir", lieu, choix, bon } : { genre: "choix", lieu, choix: choix.map((l) => l.nom), bon };
+    });
   }
   if (mode === "zoom") return rampe.map((n) => mancheZoom(parNiv.prendre(n), r));
   if (mode === "chef") return rampe.map((n) => ({ genre: "carte", lieu: parCap.prendre(n, capOk), indice: "cap" }));

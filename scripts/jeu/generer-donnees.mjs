@@ -196,17 +196,7 @@ async function pays(dossier, id) {
 
 /* ───────────── Sortie ───────────── */
 
-/** Silhouette légère pour l'accueil : gros morceaux seulement, peu de points */
-function silhouette(d, pas, mini) {
-  return d.lieux.flatMap((l) => anneaux(l.d)).filter((a) => aireEtCentre(a).aire > mini).map((a) => {
-    const s = [];
-    for (const p of a) if (!s.length || Math.hypot(p[0] - s.at(-1)[0], p[1] - s.at(-1)[1]) >= pas) s.push(p);
-    return s.length > 2 ? "M" + s.map(([x, y]) => `${Math.round(x)},${Math.round(y)}`).join("L") + "Z" : "";
-  }).join("");
-}
-
 const tout = { monde: monde(), france: await pays("vexi-france", "france"), usa: await pays("vexi-usa", "usa") };
-const silhouettes = {};
 for (const [id, d] of Object.entries(tout)) {
   const { questions, ...carte } = d;
   const morceaux = [{}];
@@ -224,10 +214,7 @@ for (const [id, d] of Object.entries(tout)) {
   fs.writeFileSync(path.join(sortie, `${id}-culture.json`), JSON.stringify(questions));
   // Le tableau « à réviser » des pages (rendu par le serveur, sans les tracés)
   fs.writeFileSync(path.join(sortieFiches, `${id}.json`), JSON.stringify({ questions: questions.length, lieux: d.lieux.map(({ id: k, nom, grp, cap }) => ({ id: k, nom, grp, cap })) }));
-  silhouettes[id] = { cadre: d.cadre, d: silhouette(d, id === "monde" ? 5 : 6, id === "monde" ? 90 : 30) };
   const ko = (f) => Math.round(fs.statSync(path.join(sortie, f)).size / 1024) + " Ko";
   console.log(id, d.lieux.length, "lieux,", questions.length, "questions |", ko(`${id}.json`), ko(`${id}-culture.json`), "| sans tracé :", d.lieux.filter((l) => !l.d).map((l) => l.nom).join(", ") || "aucun", "| sans capitale :", d.lieux.filter((l) => !l.cap).map((l) => l.nom).join(", ") || "aucun");
 }
-fs.writeFileSync(path.join(sortieFiches, "silhouettes.json"), JSON.stringify(silhouettes));
 fs.writeFileSync(path.resolve("lib/jeu/formes.json"), JSON.stringify(formes) + "\n");
-console.log("silhouettes", Object.entries(silhouettes).map(([k, v]) => `${k} ${Math.round(v.d.length / 1024)} Ko`).join(", "));

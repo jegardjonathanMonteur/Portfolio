@@ -7,7 +7,7 @@ import type { Donnees, Lieu, Manche, MondeId, Resultat } from "@/lib/jeu/types";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Saisie } from "./Saisie";
 import { SceneCarte, SceneSilhouette, autour } from "./SceneCarte";
-import { SceneDrapeau } from "./SceneDrapeau";
+import { SceneDrapeau, Vignette } from "./SceneDrapeau";
 
 type Props = {
   monde: MondeId;
@@ -21,6 +21,8 @@ type Props = {
   salon?: boolean;
   /** Salon en ligne : le temps est écoulé */
   tempsFini?: boolean;
+  /** Contre-la-montre : la couleur suffit, pas d'explication, rien ne bouge */
+  rapide?: boolean;
   onFini: (r: Resultat) => void;
 };
 
@@ -28,11 +30,11 @@ type Props = {
  * Une manche. L'écran est un drapeau : à gauche la colonne (le guindant) porte la question,
  * à droite la scène (le battant) porte l'image. Remettre une `key` par manche.
  */
-export function MancheVue({ monde, donnees, manche, entete, suite, salon = false, tempsFini = false, onFini }: Props) {
+export function MancheVue({ monde, donnees, manche, entete, suite, salon = false, tempsFini = false, rapide = false, onFini }: Props) {
   const M = MONDES[monde];
   const bareme: readonly number[] = POINTS[manche.genre];
-  /** Quatre réponses à cliquer : culture générale, ou l'image entière du Défi */
-  const qcm = manche.genre === "culture" || manche.genre === "choix";
+  /** Quatre réponses à cliquer (texte ou images) */
+  const qcm = "bon" in manche;
   const [etape, setEtape] = useState(0);
   const [essais, setEssais] = useState<Lieu[]>([]);
   const [choisi, setChoisi] = useState<number | null>(null);
@@ -65,7 +67,7 @@ export function MancheVue({ monde, donnees, manche, entete, suite, salon = false
     }
   }
   function proposer(l: Lieu) {
-    if (clos.current || manche.genre === "culture" || manche.genre === "choix" || exclus.has(l.id)) return;
+    if (clos.current || "bon" in manche || exclus.has(l.id)) return;
     if (estBon(manche.lieu, l, monde)) {
       setMot(l.id === manche.lieu.id ? "" : `${l.nom} ? C’était ${manche.lieu.nom}, mais leurs drapeaux sont presque jumeaux : compté bon.`);
       return terminer(true, etape);
@@ -76,7 +78,7 @@ export function MancheVue({ monde, donnees, manche, entete, suite, salon = false
     } else rater(`${l.nom} ? Non. ${versLeBon(l, manche.lieu, monde)}`);
   }
   function repondre(i: number) {
-    if (clos.current || (manche.genre !== "culture" && manche.genre !== "choix")) return;
+    if (clos.current || !("bon" in manche)) return;
     setChoisi(i);
     terminer(i === manche.bon, 0);
   }
@@ -106,7 +108,7 @@ export function MancheVue({ monde, donnees, manche, entete, suite, salon = false
     fini && manche.genre === "carte" ? autour(manche.lieu, monde === "monde" ? 3.2 : 4, monde === "monde" ? 90 : 60) : [x, y, x + w, y + h];
 
   return (
-    <div className="vx-manche" data-genre={manche.genre} data-fini={fini ? "" : undefined}>
+    <div className="vx-manche" data-genre={manche.genre} data-fini={fini && !rapide ? "" : undefined}>
       <section className="vx-guindant" aria-live="polite">
         {entete}
 
@@ -115,10 +117,15 @@ export function MancheVue({ monde, donnees, manche, entete, suite, salon = false
             <p className="vx-theme">{manche.question.t}</p>
             <h2 className="vx-question">{manche.question.q}</h2>
           </>
+        ) : manche.genre === "miroir" ? (
+          <>
+            <p className="vx-theme">{monde === "monde" ? "Trouve son drapeau" : "Trouve sa forme"}</p>
+            <h2 className="vx-question">{manche.lieu.nom}</h2>
+          </>
         ) : (
           <>
             {manche.genre !== "carte" ? (
-              <h2 className="vx-question">{fini ? manche.lieu.nom : monde === "monde" ? "C’est le drapeau de quel pays ?" : `C’est quel ${M.unite} ?`}</h2>
+              <h2 className="vx-question">{fini && !rapide ? manche.lieu.nom : monde === "monde" ? "C’est le drapeau de quel pays ?" : `C’est quel ${M.unite} ?`}</h2>
             ) : (
               <>
                 <p className="vx-theme">{manche.indice === "cap" ? `Clique sur son ${M.unite}` : "Clique sur la carte"}<span className="vx-doigt">, pince pour zoomer</span></p>
@@ -164,7 +171,7 @@ export function MancheVue({ monde, donnees, manche, entete, suite, salon = false
 
         {mot || (manche.genre === "carte" && !fini) ? <p className={manche.genre === "carte" ? "vx-mot reserve" : "vx-mot"}>{mot}</p> : null}
 
-        {fini ? (
+        {fini && !rapide ? (
           <div className="vx-verdict">
             <p className="vx-points">{fini.trouve ? (salon ? "Trouvé" : `+${fini.points}`) : tempsFini && !essais.length && choisi === null ? "Trop tard" : "Raté"}</p>
             {manche.genre === "culture" ? (
@@ -186,7 +193,18 @@ export function MancheVue({ monde, donnees, manche, entete, suite, salon = false
       </section>
 
       <div className="vx-battant">
-        {manche.genre === "culture" ? null : manche.genre === "carte" ? (
+        {manche.genre === "miroir" ? (
+          <ol className="vx-miroir">
+            {manche.choix.map((c, i) => (
+              <li key={c.id} className={fini ? (i === manche.bon ? "juste" : i === choisi ? "faux" : "autre") : ""}>
+                <button type="button" disabled={!!fini} onClick={() => repondre(i)}>
+                  <Vignette lieu={c} monde={monde} alt={fini ? c.nom : `Image ${i + 1}`} />
+                  <span><kbd>{i + 1}</kbd>{fini ? c.nom : ""}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        ) : manche.genre === "culture" ? null : manche.genre === "carte" ? (
           <SceneCarte
             donnees={donnees} etats={etatsCarte} noms={nomsCarte} cadre={cadreCarte} marge={fini ? 1 : 1.04}
             onToucher={proposer} description={`Carte à cliquer : ${M.nom}`}
@@ -194,7 +212,7 @@ export function MancheVue({ monde, donnees, manche, entete, suite, salon = false
         ) : (
           <div className="vx-image">
             {monde !== "monde" ? (
-              <SceneSilhouette donnees={donnees} lieu={manche.lieu} etape={etape} revele={!!fini} />
+              <SceneSilhouette donnees={donnees} lieu={manche.lieu} etape={etape} revele={!!fini && !rapide} />
             ) : manche.genre === "choix" ? (
               <SceneDrapeau lieu={manche.lieu} entier nom={fini ? manche.lieu.nom : ""} />
             ) : (

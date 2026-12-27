@@ -14,7 +14,9 @@ import { MancheVue } from "./MancheVue";
 const SERVEUR = process.env.NEXT_PUBLIC_SALONS ?? "";
 
 type Joueur = { id: string; nom: string; present: boolean; repondu: boolean; score: number; gain: number | null };
-type Reglages = { monde: MondeId; mode: Exclude<ModeId, "defi">; manches: number };
+type Reglages = { monde: MondeId; mode: Exclude<ModeId, "defi" | "chrono" | "tous">; manches: number };
+/** Un salon avance manche par manche : le Contre-la-montre et « Les 197 » se jouent seul */
+const EN_SALON = (x: { id: ModeId }) => !["defi", "chrono", "tous"].includes(x.id);
 type EtatSalon = {
   code: string; phase: "attente" | "manche" | "pause" | "fin"; hote: string; reglages: Reglages; graine: string; n: number; reste: number; joueurs: Joueur[];
 };
@@ -165,7 +167,7 @@ function DuelParLien() {
         {ORDRE.map((m) => (
           <li key={m} data-monde={m}>
             <h2>{MONDES[m].marque} {MONDES[m].suite}</h2>
-            {MONDES[m].modes.filter((x) => x.id !== "defi").map((x) => <Link prefetch={false} key={x.id} href={adresse(m, x.id)}>{x.nom}</Link>)}
+            {MONDES[m].modes.filter((x) => x.id !== "defi" && x.id !== "tous").map((x) => <Link prefetch={false} key={x.id} href={adresse(m, x.id)}>{x.nom}</Link>)}
           </li>
         ))}
       </ol>
@@ -223,7 +225,7 @@ function Attente({ etat, moi, dire, quitter }: PropsSalon & { quitter: () => voi
               {ORDRE.map((m) => <button key={m} type="button" aria-pressed={r.monde === m} onClick={() => regler({ monde: m })}>{MONDES[m].nom}</button>)}
             </div>
             <div role="group" aria-label="Mode">
-              {M.modes.filter((x) => x.id !== "defi").map((x) => <button key={x.id} type="button" aria-pressed={r.mode === x.id} onClick={() => regler({ mode: x.id as Reglages["mode"] })}>{x.nom}</button>)}
+              {M.modes.filter(EN_SALON).map((x) => <button key={x.id} type="button" aria-pressed={r.mode === x.id} onClick={() => regler({ mode: x.id as Reglages["mode"] })}>{x.nom}</button>)}
             </div>
             <div role="group" aria-label="Nombre de manches">
               {[5, 10, 15].map((n) => <button key={n} type="button" aria-pressed={r.manches === n} onClick={() => regler({ manches: n })}>{n} manches</button>)}

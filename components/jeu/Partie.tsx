@@ -1,7 +1,7 @@
 "use client";
 
 import { jourLocal, nouvelleGraine } from "@/lib/jeu/hasard";
-import { creerPartie } from "@/lib/jeu/manches";
+import { CHRONO, creerPartie, NB_MANCHES } from "@/lib/jeu/manches";
 import { adresse, modeParId, MONDES, SITE_URL } from "@/lib/jeu/mondes";
 import {
   couperSon, defiDuJour, jouerSon, lireRecord, rangerDefi, rangerRecord, sonCoupe, useDonnees, useHauteurVisible, type DefiFait,
@@ -53,12 +53,43 @@ export function Partie({ monde, mode }: { monde: MondeId; mode: ModeId }) {
     () => (pret && graine ? creerPartie(monde, mode, graine, pret.donnees, pret.questions) : null),
     [pret, graine, monde, mode],
   );
-  const score = resultats.reduce((s, r) => s + r.points, 0);
-  const total = manches?.length ?? (mode === "defi" ? 5 : 10);
-  const finie = !!manches && n >= manches.length;
+  const chrono = mode === "chrono";
+  const [reste, setReste] = useState(CHRONO);
+  const score = chrono ? resultats.filter((r) => r.trouve).length : resultats.reduce((s, r) => s + r.points, 0);
+  const total = manches?.length ?? (mode === "defi" ? NB_MANCHES.defi : NB_MANCHES.partie);
+  const finie = !!manches && (n >= manches.length || (chrono && reste <= 0));
+
+  // Contre-la-montre : l'heure de fin est fixée une fois, un onglet endormi ne gagne pas de temps
+  const enJeu = chrono && !!manches && !!graine;
+  useEffect(() => {
+    if (!enJeu) return;
+    const fin = Date.now() + CHRONO * 1000;
+    const tic = () => {
+      const s = Math.max(0, Math.ceil((fin - Date.now()) / 1000));
+      setReste(s);
+      if (!s) clearInterval(t);
+    };
+    const t = setInterval(tic, 200);
+    tic();
+    return () => clearInterval(t);
+  }, [enJeu, graine]);
 
   const finir = useCallback((r: Resultat) => setResultats((l) => [...l, r]), []);
   const suivant = useCallback(() => setN((v) => v + 1), []);
+  const dernier = resultats.length > n ? resultats[n] : null;
+  useEffect(() => {
+    if (!chrono || !dernier) return;
+    const t = setTimeout(suivant, dernier.trouve ? 350 : 1200); // raté : le temps de lire la bonne réponse
+    return () => clearTimeout(t);
+  }, [chrono, dernier, suivant]);
+
+  // Les drapeaux suivants sont demandés d'avance : au chrono, on n'attend pas le réseau
+  useEffect(() => {
+    if (monde !== "monde" || !manches) return;
+    for (const m of manches.slice(n + 1, n + 4)) {
+      for (const l of m.genre === "miroir" ? m.choix : m.genre === "choix" || m.genre === "zoom" ? [m.lieu] : []) new Image().src = `/vexi/drapeaux/${l.id.toLowerCase()}.svg`;
+    }
+  }, [monde, manches, n]);
 
   const range = useRef("");
   useEffect(() => {
@@ -77,13 +108,14 @@ export function Partie({ monde, mode }: { monde: MondeId; mode: ModeId }) {
     setDuel(null);
     setResultats([]);
     setN(0);
+    setReste(CHRONO);
     setGraine(nouvelleGraine());
   }
 
   // Entrée = manche suivante
   const manchefinie = resultats.length > n;
   useEffect(() => {
-    if (!manchefinie || finie) return;
+    if (!manchefinie || finie || chrono) return;
     const touche = (e: KeyboardEvent) => {
       if (e.key !== "Enter" || e.repeat || (e.target as HTMLElement).closest?.("a,button")) return;
       e.preventDefault();
@@ -95,7 +127,7 @@ export function Partie({ monde, mode }: { monde: MondeId; mode: ModeId }) {
       clearTimeout(t);
       window.removeEventListener("keydown", touche);
     };
-  }, [manchefinie, finie, suivant]);
+  }, [manchefinie, finie, chrono, suivant]);
 
   if (erreur) {
     return (
@@ -108,6 +140,7 @@ export function Partie({ monde, mode }: { monde: MondeId; mode: ModeId }) {
   if (!manches || !pret || !graine) return <div className="vx-attente" aria-busy="true"><p>{fiche.nom}</p></div>;
 
   if (finie || (mode === "defi" && fait && !resultats.length)) {
+    if (chrono) return <BilanChrono {...{ monde, graine, resultats, duel, record, rejouer }} />;
     const points = finie ? resultats.map((r) => r.points) : fait!.points;
     const noms = finie ? resultats.map((r) => r.nom) : fait!.noms;
     return <Bilan {...{ monde, mode, graine, points, noms, duel, record, serie: fait?.serie ?? 0, rejouer }} />;
@@ -120,10 +153,11 @@ export function Partie({ monde, mode }: { monde: MondeId; mode: ModeId }) {
       donnees={pret.donnees}
       manche={manches[n]}
       onFini={finir}
+      rapide={chrono}
       entete={
         <header className="vx-entete">
-          <span>{n + 1}<i>/{total}</i></span>
-          <span className="vx-score">{nombre(score)}<i> pts</i></span>
+          {chrono ? <span className={reste <= 10 ? "vx-reste-temps presse" : "vx-reste-temps"}>{reste}<i> s</i></span> : <span>{n + 1}<i>/{total}</i></span>}
+          <span className="vx-score">{nombre(score)}<i>{chrono ? (score > 1 ? " trouvés" : " trouvé") : " pts"}</i></span>
           <button
             type="button" className="vx-son" aria-pressed={!muet}
             onClick={() => { couperSon(!muet); setMuet(!muet); if (muet) jouerSon("ui"); }}
@@ -142,23 +176,9 @@ export function Partie({ monde, mode }: { monde: MondeId; mode: ModeId }) {
   );
 }
 
-type PropsBilan = {
-  monde: MondeId; mode: ModeId; graine: string; points: number[]; noms: string[]; duel: Duel | null;
-  record: { valeur: number; nouveau: boolean }; serie: number; rejouer: () => void;
-};
-
-/** Fin de partie : chaque manche est une bande, plus ou moins longue. Ton score dessine un drapeau. */
-function Bilan({ monde, mode, graine, points, noms, duel, record, serie, rejouer }: PropsBilan) {
-  const M = MONDES[monde], fiche = modeParId(monde, mode);
-  const score = points.reduce((a, b) => a + b, 0), max = points.length * 100;
+/** Copie le texte, ou ouvre la feuille de partage du téléphone */
+export function usePartage(texte: string, lien: string): [string, () => void] {
   const [copie, setCopie] = useState("");
-  const defi = mode === "defi";
-
-  const lien = defi ? `${SITE_URL}${adresse(monde, mode)}` : `${SITE_URL}${adresse(monde, mode)}?duel=${graine}&score=${score}`;
-  const texte = defi
-    ? `${M.marque} ${M.suite}, Défi du ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} : ${score}/${max}\n${points.map((p) => (p >= 80 ? "🟦" : p >= 40 ? "🟨" : p > 0 ? "🟧" : "⬜")).join("")}`
-    : `J’ai fait ${nombre(score)} sur ${nombre(max)} à ${M.marque} ${M.suite} (${fiche.nom}). Tu as les mêmes questions, à toi :`;
-
   async function partager() {
     const tactile = window.matchMedia("(pointer: coarse)").matches;
     try {
@@ -169,9 +189,72 @@ function Bilan({ monde, mode, graine, points, noms, duel, record, serie, rejouer
       if ((e as Error).name !== "AbortError") setCopie(lien);
     }
   }
+  return [copie, () => void partager()];
+}
 
-  const face = duel?.score == null ? null : score > duel.score ? `Gagné : ton ami avait fait ${nombre(duel.score)}.` : score === duel.score ? `Égalité, ${nombre(score)} partout.` : `Perdu : ton ami avait fait ${nombre(duel.score)}.`;
-  const autres = M.modes.filter((m) => m.id !== mode).slice(0, 3);
+export function AutresJeux({ monde, mode }: { monde: MondeId; mode: ModeId }) {
+  const liste = MONDES[monde].modes, i = liste.findIndex((m) => m.id === mode);
+  return (
+    <nav className="vx-suite" aria-label="Autres jeux">
+      {[1, 2, 3].map((k) => liste[(i + k) % liste.length]).map((m) => <Link prefetch={false} key={m.id} href={adresse(monde, m.id)}>{m.nom}</Link>)}
+      <Link prefetch={false} href={adresse(monde)}>Tous les modes</Link>
+    </nav>
+  );
+}
+
+const duelTexte = (duel: Duel | null, score: number) =>
+  duel?.score == null ? null : score > duel.score ? `Gagné : ton ami avait fait ${nombre(duel.score)}.` : score === duel.score ? `Égalité, ${nombre(score)} partout.` : `Perdu : ton ami avait fait ${nombre(duel.score)}.`;
+
+type PropsChrono = { monde: MondeId; graine: string; resultats: Resultat[]; duel: Duel | null; record: { valeur: number; nouveau: boolean }; rejouer: () => void };
+
+/** Fin du contre-la-montre : combien de trouvés, et la liste de ce qui est passé */
+function BilanChrono({ monde, graine, resultats, duel, record, rejouer }: PropsChrono) {
+  const M = MONDES[monde], bons = resultats.filter((r) => r.trouve).length, face = duelTexte(duel, bons);
+  const [copie, partager] = usePartage(
+    `J’ai trouvé ${bons} ${bons > 1 ? M.unites : M.unite} en ${CHRONO} secondes à ${M.marque} ${M.suite}. Tu as les mêmes, à toi :`,
+    `${SITE_URL}${adresse(monde, "chrono")}?duel=${graine}&score=${bons}`,
+  );
+  return (
+    <div className="vx-manche" data-genre="bilan">
+      <section className="vx-guindant">
+        <p className="vx-theme">En {CHRONO} secondes</p>
+        <h2 className="vx-total">{bons}<i> {bons > 1 ? "trouvés" : "trouvé"}</i></h2>
+        {face ? <p className="vx-mot">{face}</p> : null}
+        <p className="vx-mot">{record.nouveau ? "C’est ton record." : `Ton record : ${nombre(record.valeur)}.`}</p>
+        <div className="vx-actions">
+          <button type="button" className="vx-bouton" onClick={rejouer}>Rejouer</button>
+          <button type="button" className="vx-bouton creux" onClick={partager}>Défier un ami</button>
+        </div>
+        {copie ? <p className="vx-indice" role="status">{copie}</p> : null}
+        <AutresJeux monde={monde} mode="chrono" />
+      </section>
+      <div className="vx-battant vx-defile">
+        {resultats.length ? (
+          <ol className="vx-noms">{resultats.map((r, i) => <li key={i} className={r.trouve ? "juste" : "faux"}>{r.nom}</li>)}</ol>
+        ) : <p>Aucune réponse. Le chrono part dès que l’image s’affiche.</p>}
+      </div>
+    </div>
+  );
+}
+
+type PropsBilan = {
+  monde: MondeId; mode: ModeId; graine: string; points: number[]; noms: string[]; duel: Duel | null;
+  record: { valeur: number; nouveau: boolean }; serie: number; rejouer: () => void;
+};
+
+/** Fin de partie : chaque manche est une bande, plus ou moins longue. Ton score dessine un drapeau. */
+function Bilan({ monde, mode, graine, points, noms, duel, record, serie, rejouer }: PropsBilan) {
+  const M = MONDES[monde], fiche = modeParId(monde, mode);
+  const score = points.reduce((a, b) => a + b, 0), max = points.length * 100;
+  const defi = mode === "defi";
+
+  const lien = defi ? `${SITE_URL}${adresse(monde, mode)}` : `${SITE_URL}${adresse(monde, mode)}?duel=${graine}&score=${score}`;
+  const texte = defi
+    ? `${M.marque} ${M.suite}, Défi du ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} : ${score}/${max}\n${points.map((p) => (p >= 80 ? "🟦" : p >= 40 ? "🟨" : p > 0 ? "🟧" : "⬜")).join("")}`
+    : `J’ai fait ${nombre(score)} sur ${nombre(max)} à ${M.marque} ${M.suite} (${fiche.nom}). Tu as les mêmes questions, à toi :`;
+
+  const [copie, partager] = usePartage(texte, lien);
+  const face = duelTexte(duel, score);
 
   return (
     <div className="vx-manche" data-genre="bilan">
@@ -186,14 +269,12 @@ function Bilan({ monde, mode, graine, points, noms, duel, record, serie, rejouer
         )}
         <div className="vx-actions">
           {defi ? null : <button type="button" className="vx-bouton" onClick={rejouer}>Rejouer</button>}
-          <button type="button" className={defi ? "vx-bouton" : "vx-bouton creux"} onClick={() => void partager()}>
+          <button type="button" className={defi ? "vx-bouton" : "vx-bouton creux"} onClick={partager}>
             {defi ? "Partager mon score" : "Défier un ami"}
           </button>
         </div>
         {copie ? <p className="vx-indice" role="status">{copie}</p> : null}
-        <nav className="vx-suite" aria-label="Autres jeux">
-          {autres.map((m) => <Link prefetch={false} key={m.id} href={adresse(monde, m.id)}>{m.nom}</Link>)}
-        </nav>
+        <AutresJeux monde={monde} mode={mode} />
       </section>
       <ol className="vx-battant vx-resultat" style={{ ["--nb" as string]: points.length }}>
         {points.map((p, i) => (

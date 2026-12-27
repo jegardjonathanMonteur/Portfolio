@@ -28,9 +28,8 @@ export function Pied() {
   return (
     <footer className="vx-pied">
       <p className="vx-signature">
-        Vexi est fait par une seule personne : Jonathan Jégard, monteur vidéo.
-        <br />
-        <Link prefetch={false} href="/portfolio">Voir mon portfolio</Link>
+        Site et jeux par Jonathan Jégard, monteur vidéo.{" "}
+        <Link prefetch={false} href="/portfolio" className="vx-bouton clair">Voir mon portfolio</Link>
       </p>
       <ul>
         <li><Link prefetch={false} href="/vexi/en-ligne">Jouer à plusieurs</Link></li>

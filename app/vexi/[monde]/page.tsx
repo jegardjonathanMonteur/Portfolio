@@ -1,4 +1,4 @@
-import { Bande } from "@/components/jeu/Bande";
+import { Accueil } from "@/components/jeu/Accueil";
 import { DonneesStructurees } from "@/components/jeu/Cadre";
 import france from "@/lib/jeu/fiches/france.json";
 import monde from "@/lib/jeu/fiches/monde.json";
@@ -32,9 +32,9 @@ export default function PageMonde({ params }: Params) {
   return (
     <main data-monde={M.id}>
       <DonneesStructurees donnees={[donneesJeu(`${M.marque} ${M.suite}`, M.description, adresse(M.id)), filAriane([["Vexi", "/vexi"], [`${M.marque} ${M.suite}`, adresse(M.id)]])]} />
-      <div className="vx-seule"><Bande monde={M.id} titre="h1" /></div>
+      <Accueil monde={M.id} />
       <section className="vx-planche">
-        <h2>{TITRES[M.id]}</h2>
+        <h2 className="vx-rang">{TITRES[M.id]}</h2>
         {groupes.map((g) => (
           <div key={g}>
             <h3>{g}</h3>

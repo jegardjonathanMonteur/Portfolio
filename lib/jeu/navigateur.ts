@@ -33,7 +33,7 @@ function charger<T>(fichier: string): Promise<T> {
 }
 /** Les lieux, avec leurs contours seulement si le jeu dessine une carte ou une silhouette */
 async function chargerCarte(m: MondeId, mode: ModeId): Promise<Donnees> {
-  const sansCarte = mode === "culture" || (mode === "zoom" && m === "monde");
+  const sansCarte = mode === "culture" || (m === "monde" && ["zoom", "classique", "chrono", "miroir"].includes(mode));
   const noms = sansCarte ? [] : Array.from({ length: nbFormes[m] }, (_, i) => `${m}-formes-${i + 1}`);
   const [donnees, ...morceaux] = await Promise.all([charger<Donnees>(m), ...noms.map((n) => charger<Record<string, string>>(n))]);
   const d: Record<string, string> = Object.assign({}, ...morceaux);
@@ -107,6 +107,11 @@ export function rangerDefi(monde: MondeId, jour: string, points: number[], noms:
   ecrire(`defi_${monde}`, fait);
   return fait;
 }
+/* « Les 197 » : la partie se garde, on ne perd pas 120 pays pour un rechargement */
+export type Cites = { ids: string[]; secondes: number };
+export const lireCites = (monde: MondeId) => lire<Cites>(`cites_${monde}`);
+export const rangerCites = (monde: MondeId, c: Cites | null) => ecrire(`cites_${monde}`, c);
+
 export const lirePseudo = () => lire<string>("pseudo") ?? "";
 export const rangerPseudo = (n: string) => ecrire("pseudo", n);
 

@@ -1,6 +1,6 @@
 /** Types du jeu en ligne Vexi (Monde, France, USA) : un seul moteur, trois jeux de données. */
 export type MondeId = "monde" | "france" | "usa";
-export type ModeId = "zoom" | "carte" | "chef" | "culture" | "defi";
+export type ModeId = "defi" | "classique" | "chrono" | "miroir" | "zoom" | "carte" | "chef" | "culture" | "tous";
 
 export type Lieu = {
   id: string;
@@ -32,8 +32,10 @@ export type Question = { t: string; q: string; b: string; f: string[]; i: string
 
 export type Manche =
   | { genre: "zoom"; lieu: Lieu; point: [number, number] }
-  /** Défi du jour : l'image entière et quatre noms */
+  /** L'image entière et quatre noms */
   | { genre: "choix"; lieu: Lieu; choix: string[]; bon: number }
+  /** L'inverse : un nom et quatre images */
+  | { genre: "miroir"; lieu: Lieu; choix: Lieu[]; bon: number }
   | { genre: "carte"; lieu: Lieu; indice: "nom" | "cap" }
   | { genre: "culture"; question: Question; choix: string[]; bon: number };
 

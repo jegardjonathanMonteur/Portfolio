@@ -7,8 +7,8 @@
  * c'est un jeu entre amis, pas un classement mondial.
  */
 export const MAX_JOUEURS = 8;
-const BAREME = { zoom: [100, 80, 60, 40, 20], carte: [100, 60, 30], chef: [100, 60, 30], culture: [100] };
-const DUREE = { zoom: 35, carte: 25, chef: 25, culture: 18 };
+const BAREME = { zoom: [100, 80, 60, 40, 20], carte: [100, 60, 30], chef: [100, 60, 30], culture: [100], classique: [100], miroir: [100] };
+const DUREE = { zoom: 35, carte: 25, chef: 25, culture: 18, classique: 15, miroir: 15 };
 const MONDES = ["monde", "france", "usa"];
 const MANCHES = [5, 10, 15];
 const BONUS_VITESSE = 50;

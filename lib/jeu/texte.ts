@@ -45,4 +45,18 @@ export function suggestions(saisie: string, lieux: Lieu[], exclus: Set<string>, 
     .map((n) => n[1]);
 }
 
+/**
+ * « Les 197 » : le lieu que ce texte nomme en entier. `net` est faux si un autre nom commence pareil
+ * (Niger, Nigeria) : on attend alors la touche Entrée au lieu de valider tout seul.
+ */
+export function nomme(saisie: string, lieux: Lieu[], exclus: Set<string>): { lieu: Lieu | null; net: boolean; deja: Lieu | null } {
+  const s = simple(saisie);
+  if (!s) return { lieu: null, net: false, deja: null };
+  const libres = lieux.filter((l) => !exclus.has(l.id));
+  const lieu = libres.find((l) => formes(l).includes(s)) ?? null;
+  const net = !!lieu && !libres.some((l) => l.id !== lieu.id && formes(l).some((f) => f.startsWith(s)));
+  return { lieu, net, deja: lieu ? null : lieux.find((l) => exclus.has(l.id) && formes(l).includes(s)) ?? null };
+}
+
+export const duree = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 export const nombre = (n: number) => n.toLocaleString("fr-FR").replace(/\u202f/g, "\u00a0");

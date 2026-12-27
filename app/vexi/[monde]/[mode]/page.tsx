@@ -1,4 +1,5 @@
 import { DonneesStructurees } from "@/components/jeu/Cadre";
+import { Citer } from "@/components/jeu/Citer";
 import { Partie } from "@/components/jeu/Partie";
 import { adresse, estMonde, MONDES, modeParSlug, ORDRE } from "@/lib/jeu/mondes";
 import { donneesJeu, fichePage, filAriane } from "@/lib/jeu/seo";
@@ -23,7 +24,7 @@ export default function PageMode({ params }: Params) {
   return (
     <main data-monde={M.id}>
       <DonneesStructurees donnees={[donneesJeu(f.titre, f.description, chemin), filAriane([["Vexi", "/vexi"], [`${M.marque} ${M.suite}`, adresse(M.id)], [f.nom, chemin]])]} />
-      <div className="vx-ecran"><Partie key={chemin} monde={M.id} mode={f.id} /></div>
+      <div className="vx-ecran">{f.id === "tous" ? <Citer key={chemin} monde={M.id} /> : <Partie key={chemin} monde={M.id} mode={f.id} />}</div>
       <section className="vx-notice">
         <h1>{f.titre.replace(" :", "\u00a0:")}</h1>
         {f.regles.map((r) => <p key={r}>{r}</p>)}

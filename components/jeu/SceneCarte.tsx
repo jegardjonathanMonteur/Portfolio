@@ -17,6 +17,8 @@ type Props = {
   cadre: [number, number, number, number];
   /** Marge autour du cadre (1 = aucune) */
   marge?: number;
+  /** Tout le cadre tient à l'écran, même étroit */
+  toutVoir?: boolean;
   onToucher?: (l: Lieu) => void;
   description: string;
 };
@@ -54,13 +56,14 @@ const Ronds = memo(function Ronds({ donnees, etats, px }: { donnees: Donnees; et
   return <>{places.map((l) => <circle key={l.id} cx={l.c[0]} cy={l.c[1]} r={6.5 * px} data-id={l.id} className={`vx-rond ${etats[l.id] ?? ""}`} />)}</>;
 });
 
-export function SceneCarte({ donnees, etats, noms = [], cadre, marge = 1.06, onToucher, description }: Props) {
+export function SceneCarte({ donnees, etats, noms = [], cadre, marge = 1.06, toutVoir = false, onToucher, description }: Props) {
   const [ref, { l, h }] = useTaille<HTMLDivElement>();
   const [cam, setCam] = useState<Camera | null>(null);
   const [anime, setAnime] = useState(false);
   const doigts = useRef(new Map<number, [number, number]>());
   const depart = useRef<{ x: number; y: number; bouge: boolean } | null>(null);
-  const appuiNet = useRef(false);
+  /** Là où le doigt s'est posé, si l'appui était net */
+  const appuiNet = useRef<{ x: number; y: number } | null>(null);
   const boite = useRef<HTMLDivElement | null>(null);
   const parId = useMemo(() => new Map(donnees.lieux.map((x) => [x.id, x])), [donnees]);
   const [X0, Y0, L, H] = donnees.cadre;
@@ -71,10 +74,10 @@ export function SceneCarte({ donnees, etats, noms = [], cadre, marge = 1.06, onT
     (c: Props["cadre"], m: number): Camera => {
       const kl = l / ((c[2] - c[0]) * m), kh = h / ((c[3] - c[1]) * m);
       // Carte du monde sur un écran étroit : on part plus près, on se déplace au doigt
-      const k = kh > kl * 1.5 && c[2] - c[0] >= L ? Math.min(kh, kl * 2) : Math.min(kl, kh);
+      const k = !toutVoir && kh > kl * 1.5 && c[2] - c[0] >= L ? Math.min(kh, kl * 2) : Math.min(kl, kh);
       return { x: (c[0] + c[2]) / 2, y: (c[1] + c[3]) / 2, k };
     },
-    [l, h, L],
+    [l, h, L, toutVoir],
   );
   const cle = cadre.join();
   const vise = useRef("");
@@ -165,17 +168,19 @@ export function SceneCarte({ donnees, etats, noms = [], cadre, marge = 1.06, onT
     doigts.current.delete(ev.pointerId);
     if (!seul) return;
     depart.current = null;
-    appuiNet.current = !!d && !d.bouge && ev.type !== "pointercancel";
+    appuiNet.current = d && !d.bouge && ev.type !== "pointercancel" ? { x: d.x, y: d.y } : null;
   }
   /**
    * Le choix se fait au « click », pas au lever du doigt : sinon le même appui
    * enclenche le bouton « Suivant » qui vient d'apparaître dessous.
    */
   function choisir(ev: React.MouseEvent) {
-    if (!appuiNet.current || !onToucher || (ev.target as Element).closest("button")) return;
-    appuiNet.current = false;
-    const id = document.elementFromPoint(ev.clientX, ev.clientY)?.getAttribute("data-id");
-    const lieu = id ? parId.get(id) : cam ? prochePetit(ev.clientX, ev.clientY, cam) : undefined;
+    const p = appuiNet.current;
+    if (!p || !onToucher || (ev.target as Element).closest("button")) return;
+    appuiNet.current = null;
+    // Chrome sur téléphone décale le « click » vers un voisin : le Liberia devenait la Sierra Leone une fois sur quatre
+    const id = document.elementFromPoint(p.x, p.y)?.getAttribute("data-id");
+    const lieu = id ? parId.get(id) : cam ? prochePetit(p.x, p.y, cam) : undefined;
     if (lieu) onToucher(lieu);
   }
 
