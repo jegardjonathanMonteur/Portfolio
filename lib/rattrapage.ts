@@ -6,6 +6,7 @@
  *    Next place ce code APRÈS les styles : ceux qui ont échoué avant lui sont repérés en relisant
  *    la page (au démarrage, puis à la fin du chargement). Un style redemandé reprend sa place : l'ordre
  *    des styles compte. Chrome refuse de lire les règles d'un style coupé : illisible = à redemander.
+ *    Une image du site est redemandée aussi (les grands drapeaux ont leur propre reprise, SceneDrapeau).
  * 2. La page elle-même a été coupée : React dit « Connection closed » au démarrage, ou elle n'avance
  *    plus depuis 3 s en plein chargement (coupée tôt, le navigateur ne la déclare jamais chargée), ou
  *    elle n'est toujours pas vivante 6 s après son chargement. On la recharge, 3 fois au plus.
@@ -38,7 +39,13 @@ function relancer(){
 function coupee(m){if(String(m).indexOf('Connection closed')>=0)relancer()}
 addEventListener('error',function(e){
   if(e.message)return coupee(e.message);
-  var t=e.target;if(t&&(t.tagName==='SCRIPT'||(t.tagName==='LINK'&&t.rel==='stylesheet')))redemander(t);
+  var t=e.target,u;
+  if(t&&t.tagName==='IMG'){
+    u=t.currentSrc||t.src;if(u.indexOf(location.origin)||u.indexOf('/drapeaux/')>0)return;
+    n[u]=(n[u]||0)+1;if(n[u]<=5)setTimeout(function(){t.removeAttribute('srcset');t.removeAttribute('src');t.src=u},200*n[u]);
+    return;
+  }
+  if(t&&(t.tagName==='SCRIPT'||(t.tagName==='LINK'&&t.rel==='stylesheet')))redemander(t);
 },true);
 addEventListener('unhandledrejection',function(e){coupee(e.reason&&e.reason.message)});
 addEventListener('load',function(){relire(true);setTimeout(function(){relire(true)},1500);setTimeout(relancer,6000)});
