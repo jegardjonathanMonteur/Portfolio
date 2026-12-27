@@ -55,7 +55,9 @@ function mancheZoom(lieu: Lieu, r: Hasard): Manche {
   return { genre: "zoom", lieu, point: c };
 }
 
-export const NB_MANCHES = { partie: 10, defi: 5, chrono: 120 } as const;
+export const NB_MANCHES = { partie: 10, defi: 10, chrono: 120 } as const;
+/** Le programme du Défi : cinq épreuves, une première fois faciles, une seconde fois plus dures */
+export const EPREUVES_DEFI = ["classique", "carte", "culture", "miroir", "chef", "classique", "carte", "culture", "miroir", "chef"] as const;
 /** Contre-la-montre : le temps d'une partie, en secondes */
 export const CHRONO = 60;
 
@@ -95,16 +97,20 @@ export function creerPartie(
   const parNiv = sac(d.lieux, "niv", r, pris);
   const parCap = sac(d.lieux, "capNiv", r, pris);
   if (mode === "defi") {
-    const q = questions[Math.floor(r() * questions.length)];
-    // Dans cet ordre : les cinq lieux du jour sont tirés avant les leurres, qui n'en reprennent aucun
-    const image1 = parNiv.prendre(0), surCarte = parNiv.prendre(0), capitale = parCap.prendre(1, capOk), image2 = parNiv.prendre(1);
-    return [
-      mancheChoix(image1, d.lieux, r, place(), pris),
-      { genre: "carte", lieu: surCarte, indice: "nom" },
-      mancheCulture(q, r, place()),
-      { genre: "carte", lieu: capitale, indice: "cap" },
-      mancheChoix(image2, d.lieux, r, place(), pris),
-    ];
+    // Les lieux du jour sont tirés avant les leurres, qui n'en reprennent aucun
+    const lieux = EPREUVES_DEFI.map((e, i) => {
+      const niv = i < 5 ? 0 : e === "miroir" ? 2 : 1;
+      return e === "culture" ? null : e === "chef" ? parCap.prendre(niv, capOk) : parNiv.prendre(niv);
+    });
+    const melange = melanger(questions, r), q1 = melange[0], q2 = melange.find((q) => q.t !== q1.t) ?? melange[1];
+    return EPREUVES_DEFI.map((e, i): Manche => {
+      if (e === "culture") return mancheCulture(i < 5 ? q1 : q2, r, place());
+      const lieu = lieux[i]!;
+      if (e === "carte") return { genre: "carte", lieu, indice: "nom" };
+      if (e === "chef") return { genre: "carte", lieu, indice: "cap" };
+      const bon = place();
+      return e === "classique" ? mancheChoix(lieu, d.lieux, r, bon, pris) : { genre: "miroir", lieu, choix: quatre(lieu, d.lieux, r, bon, pris), bon };
+    });
   }
   if (mode === "chrono") {
     // Les plus connus d'abord, puis de plus en plus dur ; le tour fini, on recommence

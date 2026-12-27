@@ -96,9 +96,48 @@ html:has(.vx) .grain-pellicule { display: none; }
 [data-monde="usa"] .vx-titre span { margin-top: 0.14em; padding: 0.22em 0.36em 0.06em; font-family: var(--vx-overpass), var(--vx-outfit), sans-serif; font-weight: 900; font-size: 0.8em; color: #fff; background: #00704a; border: 0.04em solid #fff; border-radius: 0.14em; box-shadow: 0 0 0 0.05em #00704a; letter-spacing: 0; }
 .vx-hero > p span { display: block; }
 .vx-hero > p { font-size: clamp(1.125rem, 2vw, 1.3125rem); color: #fff; text-wrap: balance; }
-.vx-hero-boutons { display: flex; flex-direction: column; gap: 12px; width: min(340px, 100%); margin: 26px 0 16px; }
-.vx-hero-boutons .vx-bouton { min-height: 56px; font-size: 1.1875rem; }
-.vx-hero small { text-wrap: balance; font-size: 0.9375rem; color: var(--doux); }
+.vx-hero { position: relative; }
+.vx-gratuit { margin: 16px 0 30px; text-align: center; font-size: 0.9375rem; color: var(--doux); text-wrap: balance; }
+
+/* Le Défi du jour, en grand */
+.vx-defi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 22px 40px; align-items: center; padding: 30px 32px 0; background: var(--g); color: var(--g-texte); border-radius: 8px; overflow: hidden; }
+.vx-defi-date { color: var(--g-doux); font-weight: 700; }
+.vx-defi-date::first-letter { text-transform: uppercase; }
+.vx-defi h2 { margin: 2px 0 10px; font-size: clamp(2.25rem, 4.4vw, 3.25rem); line-height: 1; letter-spacing: -0.02em; }
+.vx-defi-texte > p { font-size: 1.125rem; text-wrap: balance; }
+.vx-defi-score { display: block; font-size: 2.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.vx-defi-score i { font-size: 0.5em; font-weight: 700; color: var(--g-doux); }
+.vx-defi .vx-defi-serie { margin-top: 6px; font-weight: 700; color: var(--b1); }
+[data-monde="usa"] .vx-defi .vx-defi-serie { color: var(--accent); }
+.vx-defi-boutons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.vx-defi-boutons .vx-bouton { min-height: 58px; padding-inline: 30px; font-size: 1.25rem; text-align: center; justify-content: center; }
+.vx-defi[data-fait] .vx-bouton { padding-inline: 20px; font-size: 1.125rem; }
+.vx-defi-cases { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.vx-defi-cases li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 92px; padding: 10px 4px 9px; text-align: center; background: rgb(0 0 0 / 0.2); border-radius: 6px; }
+.vx-defi-cases .vx-icone { width: 32px; height: 32px; stroke: #fff; }
+.vx-defi-cases span { width: 100%; font-size: 0.8125rem; font-weight: 700; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; hyphens: auto; overflow-wrap: anywhere; }
+.vx-defi-cases b { font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.vx-defi-cases .haut { background: #2b9348; color: #fff; }
+.vx-defi-cases .moyen { background: var(--or); color: var(--encre); }
+.vx-defi-autres { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 28px; margin: 0 -32px; padding: 6px 32px; background: rgb(0 0 0 / 0.2); }
+.vx-defi-autres a { padding: 9px 0; font-weight: 700; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.4); text-underline-offset: 5px; }
+.vx-defi-autres a:hover { text-decoration-color: #fff; }
+.vx-defi-autres b { margin-left: 10px; font-variant-numeric: tabular-nums; }
+
+/* QR code du jeu ouvert */
+.vx-qr { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; text-align: center; }
+.vx-qr svg { width: 132px; height: 132px; background: #fff; border-radius: 6px; }
+.vx-qr path { fill: #0b1240; }
+.vx-qr figcaption { max-width: 150px; font-size: 0.9375rem; line-height: 1.3; color: var(--doux); }
+.vx-qr figcaption b { display: block; color: #fff; }
+.vx-qr.haut { position: absolute; right: 0; bottom: 36px; }
+.vx-qr.fin { flex-direction: row; text-align: left; margin-top: auto; padding-top: 16px; }
+.vx-qr.fin svg { width: 104px; height: 104px; flex: none; }
+.vx-qr.fin figcaption { color: var(--g-doux); }
+.vx-qr.fin + .vx-suite { margin-top: 0; }
+@media (max-width: 820px), (max-height: 480px) { .vx-qr { display: none; } }
+@media (max-width: 1000px) { .vx-qr.haut { display: none; } }
+@media (max-height: 760px) { .vx-qr.fin { display: none; } .vx-qr.fin + .vx-suite { margin-top: auto; } }
 
 /* Les trois jeux */
 .vx-choix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
@@ -114,6 +153,7 @@ html:has(.vx) .grain-pellicule { display: none; }
 .vx-rang { margin: 52px 0 18px; padding-bottom: 12px; font-size: 1.375rem !important; border-bottom: 1px solid var(--bord); }
 .vx-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .vx-grille.deux { grid-template-columns: repeat(2, 1fr); }
+.vx-grille.quatre { grid-template-columns: repeat(4, 1fr); }
 .vx-grille li { display: flex; }
 .vx-mode { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 22px 22px 24px; background: var(--carte); border: 1px solid var(--bord); border-radius: 6px; transition: background 0.15s, border-color 0.15s; }
 a.vx-mode:hover { background: var(--carte-vive); border-color: var(--accent); }
@@ -121,10 +161,6 @@ a.vx-mode:hover { background: var(--carte-vive); border-color: var(--accent); }
 .vx-mode p { color: var(--doux); }
 .vx-icone { width: 34px; height: 34px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .vx-mode em { margin-top: auto; padding-top: 12px; font-style: normal; font-weight: 700; font-size: 0.9375rem; color: var(--accent); }
-.vx-mode.vedette { background: var(--g); border-color: var(--g); }
-.vx-mode.vedette .vx-icone { stroke: #fff; }
-.vx-mode.vedette p, .vx-mode.vedette em { color: #fff; }
-.vx-mode.vedette:hover { filter: brightness(1.1); }
 .vx-mode.attente { background: transparent; border-style: dashed; }
 .vx-mode.attente h3 { color: var(--doux); }
 .vx-bouton em { font-style: normal; font-weight: 500; font-size: 0.9375rem; }
@@ -353,7 +389,8 @@ a.vx-mode:hover { background: var(--carte-vive); border-color: var(--accent); }
 
 /* ── Tablette et téléphone ── */
 @media (max-width: 1000px) {
-  .vx-grille { grid-template-columns: repeat(2, 1fr); }
+  .vx-defi { grid-template-columns: 1fr; }
+  .vx-grille, .vx-grille.quatre { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 820px) {
   .vx-barre { gap: 8px; padding: 0 12px; }
@@ -373,7 +410,19 @@ a.vx-mode:hover { background: var(--carte-vive); border-color: var(--accent); }
   .vx-choix i { display: none; }
   .vx-rang { margin: 36px 0 12px; }
   /* Une ligne par mode, comme dans l'appli */
-  .vx-grille, .vx-grille.deux { grid-template-columns: 1fr; gap: 10px; }
+  .vx-hero img { width: 68px; height: 68px; }
+  .vx-defi { padding: 18px 16px 0; gap: 16px; }
+  .vx-defi-texte > p { font-size: 1rem; }
+  .vx-defi-boutons { margin-top: 14px; }
+  .vx-defi-boutons .vx-bouton { flex: 1; min-height: 54px; padding-inline: 12px; font-size: 1.125rem; }
+  .vx-defi[data-fait] .vx-bouton { padding-inline: 6px; font-size: 1rem; white-space: nowrap; }
+  .vx-defi-cases { gap: 5px; margin: 0 -8px; }
+  .vx-defi-cases li { min-height: 66px; gap: 5px; padding: 8px 1px 7px; }
+  .vx-defi-cases .vx-icone { width: 26px; height: 26px; }
+  .vx-defi-cases span { font-size: clamp(0.625rem, 2.8vw, 0.8125rem); letter-spacing: -0.01em; }
+  .vx-defi-cases b { font-size: 1.1875rem; }
+  .vx-defi-autres { margin: 0 -16px; padding: 4px 16px; gap: 0 20px; font-size: 0.9375rem; }
+  .vx-grille, .vx-grille.deux, .vx-grille.quatre { grid-template-columns: 1fr; gap: 10px; }
   .vx-mode { display: grid; grid-template-columns: 34px 1fr auto; column-gap: 16px; align-items: center; padding: 14px 16px; }
   .vx-mode .vx-icone { grid-row: 1 / 3; }
   .vx-mode h3 { margin: 0; font-size: 1.1875rem; }

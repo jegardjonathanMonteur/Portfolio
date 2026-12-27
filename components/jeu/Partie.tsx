@@ -10,6 +10,7 @@ import { nombre } from "@/lib/jeu/texte";
 import type { ModeId, MondeId, Resultat } from "@/lib/jeu/types";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { QrAppli } from "./QrAppli";
 import { MancheVue } from "./MancheVue";
 
 type Duel = { graine: string; score: number | null };
@@ -195,10 +196,13 @@ export function usePartage(texte: string, lien: string): [string, () => void] {
 export function AutresJeux({ monde, mode }: { monde: MondeId; mode: ModeId }) {
   const liste = MONDES[monde].modes, i = liste.findIndex((m) => m.id === mode);
   return (
-    <nav className="vx-suite" aria-label="Autres jeux">
-      {[1, 2, 3].map((k) => liste[(i + k) % liste.length]).map((m) => <Link prefetch={false} key={m.id} href={adresse(monde, m.id)}>{m.nom}</Link>)}
-      <Link prefetch={false} href={adresse(monde)}>Tous les modes</Link>
-    </nav>
+    <>
+      <QrAppli monde={monde} className="fin" />
+      <nav className="vx-suite" aria-label="Autres jeux">
+        {[1, 2, 3].map((k) => liste[(i + k) % liste.length]).map((m) => <Link prefetch={false} key={m.id} href={adresse(monde, m.id)}>{m.nom}</Link>)}
+        <Link prefetch={false} href={adresse(monde)}>Tous les modes</Link>
+      </nav>
+    </>
   );
 }
 

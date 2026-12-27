@@ -2,13 +2,15 @@ import { adresse, MONDES, ORDRE } from "@/lib/jeu/mondes";
 import type { MondeId } from "@/lib/jeu/types";
 import Image from "next/image";
 import Link from "next/link";
+import { DefiVedette } from "./DefiVedette";
 import { MonScore } from "./Etats";
 import { Icone } from "./Icone";
+import { QrAppli } from "./QrAppli";
 
 const LOGOS: Record<MondeId, string> = { monde: "/logos/vexi.png", france: "/logos/vexi-france.png", usa: "/logos/vexi-usa.png" };
 const SALONS = !!process.env.NEXT_PUBLIC_SALONS;
 
-/** Accueil d'un jeu : son nom en grand, deux boutons, les trois jeux, puis la grille des modes. */
+/** Accueil d'un jeu : son nom en grand, le Défi du jour, les trois jeux, puis la grille des modes. */
 export function Accueil({ monde }: { monde: MondeId }) {
   const M = MONDES[monde];
   return (
@@ -17,12 +19,11 @@ export function Accueil({ monde }: { monde: MondeId }) {
         <Image src={LOGOS[monde]} alt="" width={92} height={92} priority />
         <h1 className="vx-titre">{M.marque} <span>{M.suite}</span></h1>
         <p>{M.accroche.split(/(?<=\.) /).map((t) => <span key={t}>{t}</span>)}</p>
-        <div className="vx-hero-boutons">
-          <Link prefetch={false} href={adresse(monde, "defi")} className="vx-bouton">Défi du jour <MonScore monde={monde} mode="defi" /></Link>
-          <Link prefetch={false} href="/vexi/en-ligne" className="vx-bouton clair">Défier un ami</Link>
-        </div>
-        <small>Sans pub, sans compte. Tes records restent sur ton appareil.</small>
+        <QrAppli monde={monde} className="haut" />
       </section>
+
+      <DefiVedette key={monde} monde={monde} />
+      <p className="vx-gratuit">Sans pub, sans compte. Tes records restent sur ton appareil.</p>
 
       <nav className="vx-choix" aria-label="Les trois jeux">
         {ORDRE.map((m) => (
@@ -37,10 +38,10 @@ export function Accueil({ monde }: { monde: MondeId }) {
 
       <section>
         <h2 className="vx-rang">Choisis ton mode</h2>
-        <ul className="vx-grille">
-          {M.modes.map((m) => (
+        <ul className="vx-grille quatre">
+          {M.modes.filter((m) => m.id !== "defi").map((m) => (
             <li key={m.id}>
-              <Link prefetch={false} href={adresse(monde, m.id)} className={m.id === "defi" ? "vx-mode vedette" : "vx-mode"}>
+              <Link prefetch={false} href={adresse(monde, m.id)} className="vx-mode">
                 <Icone nom={m.id} />
                 <h3>{m.nom}</h3>
                 <p>{m.ligne}</p>
@@ -87,6 +88,7 @@ export function Accueil({ monde }: { monde: MondeId }) {
             <p>Elle a tout ça en plus, des cartes à collectionner et des thèmes :</p>
             <ul>{M.enPlus.map((x) => <li key={x}>{x}</li>)}</ul>
           </div>
+          <QrAppli monde={monde} />
           <p className="vx-appli-liens">
             <a href={M.play} target="_blank" rel="noopener noreferrer" className="vx-bouton">Google Play</a>
             {M.appStore ? <a href={M.appStore} target="_blank" rel="noopener noreferrer" className="vx-bouton clair">App Store</a> : <span>iPhone : bientôt</span>}

@@ -11,7 +11,7 @@ export function MonScore({ monde, mode }: { monde: MondeId; mode: ModeId }) {
   useEffect(() => {
     if (mode === "defi") {
       const d = defiDuJour(monde), s = serieEnCours(monde);
-      setT(d ? `${d.points.reduce((a, b) => a + b, 0)}/500` : s ? `${s} jour${s > 1 ? "s" : ""} de suite` : "");
+      setT(d ? `${nombre(d.points.reduce((a, b) => a + b, 0))}/${nombre(d.points.length * 100)}` : s ? `${s} jour${s > 1 ? "s" : ""} de suite` : "");
     } else {
       const r = lireRecord(monde, mode);
       setT(r ? `record ${nombre(r)}` : "");
